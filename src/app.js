@@ -307,7 +307,7 @@ function painMap3d() {
 function likert(kind, items, start, scale) {
   const answers = state.habits[kind];
   const done = items.filter((_, i) => answers[start + i] !== '' && answers[start + i] != null).length;
-  return `${section(t(kind === 'sleep' ? 'habits.sleep' : 'habits.awake'), t('common.answeredOf', { done, total: items.length }))}
+  return `${section(t(kind === 'sleep' ? 'habits.sleep' : 'habits.awake'), '', `<span class="section-hint" data-likert-count="${kind}">${safe(t('common.answeredOf', { done, total: items.length }))}</span>`)}
     <div class="likert" style="--cols:${scale.length}">
       <div class="likert-head" aria-hidden="true"><span>${safe(t('habits.activity'))}</span>${scale.map(s => `<span>${safe(s)}</span>`).join('')}</div>
       ${items.map((text, i) => {
@@ -658,6 +658,8 @@ function render() {
   if (view === 'login') { renderLogin(); return; }
   if (view === 'profile') { renderProfile(); return; }
   const key = focusKey(document.activeElement);
+  // Redesenhar a tela não pode mudar a rolagem (o Safari/WebKit volta ao topo ao trocar o conteúdo).
+  const scrollY = window.scrollY;
   const title = view === 'list' ? t('list.title') : (state.identity.name || t('form.newAssessment'));
   app.innerHTML = `<a class="skip-link" href="#main">${safe(t('nav.skip'))}</a><div class="shell">${sidebar()}${appbar(title)}<main class="main" id="main">${view === 'list' ? renderList() : renderForm()}</main>${tabbar()}</div><div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>`;
   mountViewerIfNeeded();
@@ -666,6 +668,7 @@ function render() {
     const el = document.querySelector(key);
     if (el) { el.focus({ preventScroll: true }); if (el.id === 'list-search') el.setSelectionRange(el.value.length, el.value.length); }
   }
+  if (Math.abs(window.scrollY - scrollY) > 1) window.scrollTo({ top: scrollY, behavior: 'instant' });
 }
 function updateProgress() {
   const progress = getProgress(state);
@@ -679,6 +682,18 @@ function updateProgress() {
     const num = button.querySelector('.step-num');
     if (num) num.innerHTML = done ? icon('check') : String(index + 1);
   });
+  document.querySelectorAll('.segments .seg').forEach((seg, index) => seg.classList.toggle('is-done', stageDone(state, stages[index].id)));
+}
+/** Hábitos orais: marca a resposta sem redesenhar a etapa (a tela fica onde está). */
+function updateHabitInPlace(input) {
+  input.closest('.likert-row')?.classList.add('is-answered');
+  const kind = input.dataset.model.split('.')[1];
+  const radios = [...document.querySelectorAll(`input[type="radio"][name^="habits.${kind}."]`)];
+  const total = new Set(radios.map(r => r.name)).size;
+  const done = new Set(radios.filter(r => r.checked).map(r => r.name)).size;
+  const counter = document.querySelector(`[data-likert-count="${kind}"]`);
+  if (counter) counter.textContent = t('common.answeredOf', { done, total });
+  updateProgress();
 }
 function showToast(message, kind = 'info') {
   const root = document.querySelector('#toast-root');
@@ -935,6 +950,7 @@ app.addEventListener('change', event => {
   if (input.type === 'number') value = value === '' ? '' : Math.max(0, Number(value));
   setAtPath(state, input.dataset.model, value);
   persist();
+  if (input.type === 'radio' && input.dataset.model.startsWith('habits.')) { updateHabitInPlace(input); return; }
   if (input.type === 'radio' || input.type === 'date' || input.dataset.model === 'identity.age') render();
 });
 app.addEventListener('keydown', event => {
