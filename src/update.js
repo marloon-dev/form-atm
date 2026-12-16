@@ -4,6 +4,7 @@
 //   (mesma chave de assinatura, então instala por cima e mantém os dados).
 // - Navegador/PWA: o service worker já atualiza sozinho (vite.config.js, registerType autoUpdate).
 import { platformName } from './platform.js';
+import { t } from './i18n/index.js';
 
 const REPO = 'marloon-dev/form-atm';
 const RELEASES = `https://github.com/${REPO}/releases/latest`;
@@ -27,15 +28,15 @@ async function desktop() {
   const { check } = await import('@tauri-apps/plugin-updater');
   const update = await check();
   if (!update) return;
-  banner(update.version, 'Atualizar agora', async (ui) => {
-    ui.busy('Baixando a atualização…');
+  banner(update.version, t('update.updateNow'), async (ui) => {
+    ui.busy(t('update.downloading'));
     try {
       await update.downloadAndInstall();
-      ui.busy('Reiniciando…');
+      ui.busy(t('update.restarting'));
       const { relaunch } = await import('@tauri-apps/plugin-process');
       await relaunch();
     } catch {
-      ui.fail(`Não foi possível atualizar agora. Baixe a nova versão em github.com/${REPO}/releases`);
+      ui.fail(t('update.failed', { url: `github.com/${REPO}/releases` }));
     }
   });
 }
@@ -46,7 +47,7 @@ async function android() {
   const rel = await res.json();
   if (!isNewer(rel.tag_name, CURRENT)) return;
   const apk = (rel.assets || []).find((a) => a.name.endsWith('.apk'));
-  banner(rel.tag_name.replace(/^v/, ''), 'Baixar atualização', null, apk?.browser_download_url || RELEASES);
+  banner(rel.tag_name.replace(/^v/, ''), t('update.download'), null, apk?.browser_download_url || RELEASES);
 }
 
 function banner(version, actionLabel, onAction, href) {
@@ -54,18 +55,20 @@ function banner(version, actionLabel, onAction, href) {
   const el = document.createElement('div');
   el.className = 'update-banner';
   el.setAttribute('role', 'status');
-  el.innerHTML = `<div class="update-banner__text"><strong>Nova versão disponível</strong><span></span></div>
-    <div class="update-banner__actions"><button type="button" class="btn btn-ghost btn-sm update-later">Agora não</button>${
+  el.innerHTML = `<div class="update-banner__text"><strong></strong><span></span></div>
+    <div class="update-banner__actions"><button type="button" class="btn btn-ghost btn-sm update-later"></button>${
       href ? '<a class="btn btn-primary btn-sm update-go" target="_blank" rel="noopener"></a>' : '<button type="button" class="btn btn-primary btn-sm update-go"></button>'}</div>`;
   const msg = el.querySelector('span');
-  msg.textContent = `Form ATM ${version} — suas fichas continuam no Google Drive.`;
+  el.querySelector('strong').textContent = t('update.available');
+  el.querySelector('.update-later').textContent = t('update.later');
+  msg.textContent = t('update.body', { version });
   const go = el.querySelector('.update-go');
   go.textContent = actionLabel;
   if (href) go.href = href;
   el.querySelector('.update-later').addEventListener('click', () => el.remove());
   if (onAction) go.addEventListener('click', () => onAction({
     busy(text) { msg.textContent = text; go.disabled = true; el.querySelector('.update-later').hidden = true; },
-    fail(text) { msg.textContent = text; go.hidden = true; el.querySelector('.update-later').hidden = false; el.querySelector('.update-later').textContent = 'Fechar'; },
+    fail(text) { msg.textContent = text; go.hidden = true; el.querySelector('.update-later').hidden = false; el.querySelector('.update-later').textContent = t('update.close'); },
   }));
   document.body.append(el);
 }

@@ -10,7 +10,7 @@ function loadGis() {
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
     s.onload = () => resolve();
-    s.onerror = () => { gisReady = null; reject(new Error('Não foi possível carregar o login do Google. Verifique a conexão.')); };
+    s.onerror = () => { gisReady = null; reject(new Error('gis-load')); };
     document.head.append(s);
   });
   return gisReady;

@@ -128,7 +128,7 @@ As atualizações do computador são **assinadas** com a chave do projeto: o app
 - **Salvamento automático no Drive**, com indicador: *Salvando…*, *Salvo no Google Drive* ou *Sem conexão — salvo neste dispositivo*.
 - **Funciona sem internet**: o rascunho fica no aparelho e sobe para o Drive quando a conexão volta.
 - **Sair apaga os dados do aparelho**, depois de enviar ao Drive o que estiver pendente. Se algo não chegou ao Drive, o app avisa antes.
-- **Exportar JSON** da ficha para backup ou para levar a outro sistema.
+- **Exportar PDF** da ficha pronta em A4, com as ilustrações do mapa da dor: no computador abre o *Salvar como*, no celular abre o *Compartilhar* (Drive, Arquivos, WhatsApp, e-mail).
 </details>
 
 <details open>

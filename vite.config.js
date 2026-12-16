@@ -31,6 +31,8 @@ const cspPlugin = {
 };
 
 export default defineConfig({
+  // O jsPDF traz o html2canvas antigo; usamos só o html2canvas-pro (cores modernas do CSS).
+  resolve: { alias: { html2canvas: 'html2canvas-pro' } },
   base: './',
   define: { __APP_VERSION__: JSON.stringify(version) },
   server: { port: 5747, strictPort: true },

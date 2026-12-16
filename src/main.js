@@ -13,5 +13,10 @@ if (platformName() === 'web' && import.meta.env.PROD) {
   import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true })).catch(() => {});
 }
 
-import('./app.js');
-import('./update.js').then((m) => m.checkForUpdates());
+// O idioma é definido antes da primeira tela (o do aparelho ou o escolhido antes).
+import('./i18n/index.js')
+  .then((m) => m.initI18n())
+  .catch(() => {})
+  .then(() => import('./app.js'))
+  .then(() => import('./update.js'))
+  .then((m) => m.checkForUpdates());

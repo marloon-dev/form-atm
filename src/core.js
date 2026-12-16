@@ -1,73 +1,54 @@
+import { t, tl } from './i18n/index.js';
+
 export const STORAGE_KEY = 'form-atm-draft-v1';
 export const APP_NAME = 'Form ATM';
 
-export const stages = [
-  { id: 'patient', label: 'Paciente', short: 'Paciente', icon: '◌' },
-  { id: 'symptoms', label: 'Sintomas', short: 'Sintomas', icon: '⌁' },
-  { id: 'movement', label: 'Movimento', short: 'Movimento', icon: '↔' },
-  { id: 'palpation', label: 'Palpação', short: 'Palpação', icon: '◎' },
-  { id: 'painMap', label: 'Mapa da dor', short: 'Mapa da dor', icon: '⌖' },
-  { id: 'habits', label: 'Hábitos orais', short: 'Hábitos', icon: '◒' },
-  { id: 'review', label: 'Revisão', short: 'Revisão', icon: '✓' },
-];
+const STAGE_IDS = ['patient', 'symptoms', 'movement', 'palpation', 'painMap', 'habits', 'review'];
+// Os rótulos são lidos na hora (get), no idioma escolhido.
+export const stages = STAGE_IDS.map((id) => ({
+  id,
+  get label() { return t(`stages.${id}`); },
+  get short() { return t(id === 'habits' ? 'stages.habitsShort' : `stages.${id}`); },
+}));
 
-export const sleepItems = [
-  'Aperta ou range os dentes enquanto está a dormir, com base em qualquer informação de que disponha.',
-  'Dorme numa posição que exerça pressão sobre a mandíbula (por exemplo, de barriga para baixo ou de lado).',
-];
+// Lista OBC (DC/TMD): o texto vem do arquivo do idioma, de preferência a versão oficial validada.
+export const OBC_SLEEP_COUNT = 2;
+export const OBC_AWAKE_COUNT = 19;
+export const obcSleep = () => tl('obc.sleep');
+export const obcAwake = () => tl('obc.awake');
 
-export const awakeItems = [
-  'Range os dentes enquanto está acordado.',
-  'Aperta os dentes enquanto está acordado.',
-  'Pressiona, toca ou mantém os dentes em contacto fora das refeições (contacto entre dentes superiores e inferiores).',
-  'Contrai, enrijece ou tensiona os músculos, sem apertar ou encostar os dentes.',
-  'Mantém ou projeta a mandíbula para a frente ou para o lado.',
-  'Pressiona a língua com força contra os dentes.',
-  'Coloca a língua entre os dentes.',
-  'Morde, mastiga ou brinca com a língua, bochechas ou lábios.',
-  'Mantém a mandíbula numa posição rígida ou tensa, como se fosse para segurar ou proteger a mandíbula.',
-  'Segura entre os dentes ou morde objetos, como cabelo, cachimbo, lápis, canetas, dedos ou unhas.',
-  'Masca pastilha elástica (chiclete).',
-  'Toca instrumento musical que envolva o uso da boca ou mandíbula (por exemplo, instrumentos de sopro, metal ou corda).',
-  'Apoia a mão na mandíbula, como se fosse colocar ou descansar o queixo na mão.',
-  'Mastiga os alimentos apenas de um lado.',
-  'Come entre as refeições (alimentos que requeiram mastigação).',
-  'Fala prolongadamente (por exemplo, ao dar aulas, em vendas ou atendimento ao público).',
-  'Canta.',
-  'Boceja.',
-  'Segura o telemóvel entre a cabeça e os ombros.',
-];
-
+const palpItem = (id) => ({ id, get label() { return t(`palpation.items.${id}`); } });
 export const palpationGroups = {
   muscles: [
-    { id: 'masseter', label: 'Masseter' },
-    { id: 'pterygoidMedial', label: 'Pterigoideo medial' },
-    { id: 'pterygoidLateral', label: 'Pterigoideo lateral' },
+    palpItem('masseter'),
+    palpItem('pterygoidMedial'),
+    palpItem('pterygoidLateral'),
   ],
   atm: [
-    { id: 'atmAnteroinferior', label: 'ATM — ântero-inferior' },
-    { id: 'atmPosteroinferior', label: 'ATM — póstero-inferior' },
-    { id: 'atmPosterosuperior', label: 'ATM — póstero-superior' },
-    { id: 'atmLateral', label: 'ATM — polo lateral' },
+    palpItem('atmAnteroinferior'),
+    palpItem('atmPosteroinferior'),
+    palpItem('atmPosterosuperior'),
+    palpItem('atmLateral'),
   ],
   accessory: [
-    { id: 'suprahyoid', label: 'Supra-hióideos' },
-    { id: 'ecom', label: 'ECOM' },
-    { id: 'suboccipital', label: 'Suboccipitais' },
-    { id: 'upperTrapezius', label: 'Trapézio superior' },
+    palpItem('suprahyoid'),
+    palpItem('ecom'),
+    palpItem('suboccipital'),
+    palpItem('upperTrapezius'),
   ],
 };
 
+const region = (id, x, y) => ({ id, x, y, get label() { return t(`regions.${id}`); } });
 export const regions = [
-  { id: 'templeR', label: 'Têmpora direita', x: 37, y: 23 },
-  { id: 'templeL', label: 'Têmpora esquerda', x: 63, y: 23 },
-  { id: 'preauricularR', label: 'Região pré-auricular direita', x: 32, y: 36 },
-  { id: 'preauricularL', label: 'Região pré-auricular esquerda', x: 68, y: 36 },
-  { id: 'masseterR', label: 'Masseter direito', x: 39, y: 47 },
-  { id: 'masseterL', label: 'Masseter esquerdo', x: 61, y: 47 },
-  { id: 'jawR', label: 'Mandíbula direita', x: 43, y: 60 },
-  { id: 'jawL', label: 'Mandíbula esquerda', x: 57, y: 60 },
-  { id: 'neck', label: 'Pescoço', x: 50, y: 79 },
+  region('templeR', 37, 23),
+  region('templeL', 63, 23),
+  region('preauricularR', 32, 36),
+  region('preauricularL', 68, 36),
+  region('masseterR', 39, 47),
+  region('masseterL', 61, 47),
+  region('jawR', 43, 60),
+  region('jawL', 57, 60),
+  region('neck', 50, 79),
 ];
 
 export function createInitialState() {
@@ -81,7 +62,7 @@ export function createInitialState() {
     }
   }
   const awake = {};
-  for (let number = 3; number <= 21; number += 1) awake[number] = '';
+  for (let number = 3; number <= 2 + OBC_AWAKE_COUNT; number += 1) awake[number] = '';
   const now = new Date().toISOString();
   return {
     version: 1,
@@ -185,12 +166,25 @@ export function fileNameFor(state) {
   return `${name} — ${date}.json`;
 }
 
-export const sleepFrequency = ['Nenhuma vez', '<1 noite/mês', '1–3 noites/mês', '1–3 noites/semana', '4–7 noites/semana'];
-export const awakeFrequency = ['Nunca', 'Uma pequena parte do tempo', 'Alguma parte do tempo', 'A maior parte do tempo', 'Todo o tempo'];
-export const openingPatterns = [
-  ['straight', 'Reto'], ['corrected', 'Desvio corrigido'], ['uncorrectedRight', 'Não corrigido — direita'], ['uncorrectedLeft', 'Não corrigido — esquerda'],
-];
+export const sleepScale = () => tl('obc.sleepScale');
+export const awakeScale = () => tl('obc.awakeScale');
+export const OPENING_PATTERNS = ['straight', 'corrected', 'uncorrectedRight', 'uncorrectedLeft'];
+export const openingPatternLabel = (value) => (OPENING_PATTERNS.includes(value) ? t(`opening.${value}`) : value || '');
+
+// Opções de múltipla escolha. O valor salvo na ficha é o texto original em português
+// (fichas antigas já usam assim); na tela e na impressão aparece a tradução.
+export const CHOICES = {
+  Nenhum: 'none', Temporal: 'temporal', Masseter: 'masseter', ATM: 'tmj', Outro: 'other',
+  Estalido: 'click', 'Crepitação': 'crepitus', 'Durante abertura': 'duringOpening', 'Durante fechamento': 'duringClosing',
+};
+export const choiceLabel = (value) => (CHOICES[value] ? t(`choices.${CHOICES[value]}`) : String(value));
+export const choiceOptions = (values) => values.map((value) => ({ value, get label() { return choiceLabel(value); } }));
+export const HEADACHE_SITES = ['Nenhum', 'Temporal', 'Masseter', 'ATM', 'Outro'];
+export const SOUND_TYPES = ['Estalido', 'Crepitação'];
+export const LOCKING_TYPES = ['Nenhum', 'Durante abertura', 'Durante fechamento'];
 export const painSites = ['Temporal', 'Masseter', 'ATM', 'Outro'];
+
+const escAttr = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Diagrama frontal do rosto. Na tela (interactive) todos os pontos são tocáveis; na impressão só os marcados aparecem. */
 export function faceSvgMarkup(locations = [], { interactive = false } = {}) {
@@ -199,7 +193,7 @@ export function faceSvgMarkup(locations = [], { interactive = false } = {}) {
     const cx = region.x * 2;
     const cy = region.y * 3.2;
     if (!interactive) return `<circle class="marker" cx="${cx}" cy="${cy}" r="6"/>`;
-    return `<g class="hotspot${on ? ' is-on' : ''}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${region.label}" data-choice-path="painMap.locations" data-choice-mode="multi" data-value="${region.id}"><circle class="hotspot-hit" cx="${cx}" cy="${cy}" r="15"/><circle class="hotspot-ring" cx="${cx}" cy="${cy}" r="8"/><circle class="hotspot-dot" cx="${cx}" cy="${cy}" r="5"/></g>`;
+    return `<g class="hotspot${on ? ' is-on' : ''}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${escAttr(region.label)}" data-choice-path="painMap.locations" data-choice-mode="multi" data-value="${region.id}"><circle class="hotspot-hit" cx="${cx}" cy="${cy}" r="15"/><circle class="hotspot-ring" cx="${cx}" cy="${cy}" r="8"/><circle class="hotspot-dot" cx="${cx}" cy="${cy}" r="5"/></g>`;
   }).join('');
-  return `<svg viewBox="0 0 200 320" role="img" aria-label="Diagrama frontal do rosto e pescoço com os locais de dor"><path class="figure-outline" d="M100 18c-43 0-66 36-66 87 0 57 17 97 43 114 6 4 9 9 9 16v15h28v-15c0-7 3-12 9-16 26-17 43-57 43-114 0-51-23-87-66-87Z"/><path class="figure-line" d="M60 113h22m36 0h22M88 151c7 6 17 6 24 0m-22 32c7 4 15 4 22 0M75 206c15 9 35 9 50 0M68 138c7-5 15-5 22 0m20 0c7-5 15-5 22 0M78 234v21m44-21v21"/><path class="figure-line" d="M70 256c9 8 20 11 30 11s21-3 30-11"/>${spots}</svg>`;
+  return `<svg viewBox="0 0 200 320" role="img" aria-label="${escAttr(t('regions.faceAria'))}"><path class="figure-outline" d="M100 18c-43 0-66 36-66 87 0 57 17 97 43 114 6 4 9 9 9 16v15h28v-15c0-7 3-12 9-16 26-17 43-57 43-114 0-51-23-87-66-87Z"/><path class="figure-line" d="M60 113h22m36 0h22M88 151c7 6 17 6 24 0m-22 32c7 4 15 4 22 0M75 206c15 9 35 9 50 0M68 138c7-5 15-5 22 0m20 0c7-5 15-5 22 0M78 234v21m44-21v21"/><path class="figure-line" d="M70 256c9 8 20 11 30 11s21-3 30-11"/>${spots}</svg>`;
 }

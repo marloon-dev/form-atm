@@ -14,7 +14,7 @@ test('printed form contains every section, the answers and signature lines', () 
   state.palpation.items.masseter.right.pain = 'S';
   state.painMap.locations = ['templeR'];
   const html = buildPrintDocument(state);
-  for (const text of ['Paciente Teste', '15/12/2026', '42 mm', 'Todo o tempo', 'Masseter', 'Têmpora direita', 'Assinatura e carimbo do profissional', 'Hábitos orais (OBC)']) {
+  for (const text of ['Paciente Teste', '15/12/2026', '42 mm', 'O tempo todo', 'Masseter', 'Têmpora direita', 'Assinatura e carimbo do profissional', 'Hábitos orais (OBC)']) {
     assert.ok(html.includes(text), `faltou: ${text}`);
   }
   assert.ok(html.includes('class="marker"'));

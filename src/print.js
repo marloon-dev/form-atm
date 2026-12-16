@@ -1,18 +1,19 @@
 // Ficha completa para impressão (A4), para arquivar no fichário físico.
 // O mesmo HTML serve ao navegador/macOS (impresso dentro da página) e ao Android/iOS (plugin de impressão).
 import {
-  APP_NAME, sleepItems, awakeItems, palpationGroups, regions, sleepFrequency, awakeFrequency,
-  openingPatterns, faceSvgMarkup,
+  APP_NAME, obcSleep, obcAwake, palpationGroups, regions, sleepScale, awakeScale,
+  openingPatternLabel, choiceLabel, faceSvgMarkup,
 } from './core.js';
 import { isNative, isTauri } from './platform.js';
-import { structureLabel, ANATOMY_CREDIT } from './anatomy/structures.js';
+import { structureLabel, anatomyCredit } from './anatomy/structures.js';
+import { t, formatDate, formatNumber, getLanguage, languageInfo } from './i18n/index.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const list = (v) => (Array.isArray(v) && v.length ? v.join(', ') : '—');
-const val = (v, suffix = '') => (v === '' || v == null ? '—' : `${typeof v === 'number' || /^\d+(\.\d+)?$/.test(String(v)) ? String(v).replace('.', ',') : v}${suffix}`);
-const brDate = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.split('-').reverse().join('/') : (iso || '—'));
+const list = (v) => (Array.isArray(v) && v.length ? v.map(choiceLabel).join(', ') : '—');
+const val = (v, suffix = '') => (v === '' || v == null ? '—' : `${typeof v === 'number' || /^\d+(\.\d+)?$/.test(String(v)) ? formatNumber(v) : v}${suffix}`);
+const brDate = (iso) => formatDate(iso);
 const notes = (title, text) => (String(text || '').trim() ? `<div class="p-notes"><b>${esc(title)}:</b> ${esc(text)}</div>` : '');
-const yn = (v) => (v === 'S' ? 'Sim' : v === 'N' ? 'Não' : '—');
+const yn = (v) => (v === 'S' ? t('common.yes') : v === 'N' ? t('common.no') : '—');
 
 export const PRINT_CSS = `
 @page{size:A4;margin:14mm 13mm 16mm}
@@ -43,13 +44,12 @@ export const PRINT_CSS = `
 .p-foot{margin-top:12px;font-size:7pt;color:#7a8892;text-align:center}
 `;
 
-const PRINT_VIEW_LABELS = { front: 'Frente', right: 'Lado direito', left: 'Lado esquerdo', back: 'Posterior', deepRight: 'Profundo direito', deepLeft: 'Profundo esquerdo' };
 
 export function buildPrintBody(state, { images = null } = {}) {
   const s = state.symptoms;
   const m = state.movement;
-  const pattern = openingPatterns.find(([v]) => v === s.openingPattern)?.[1] || '—';
-  const moveRow = (label, value, pain) => `<tr><td>${esc(label)}</td><td>${esc(val(value, ' mm'))}</td><td>${esc(pain ? list(pain.right) : '')}</td><td>${esc(pain ? list(pain.left) : '')}</td></tr>`;
+  const pattern = openingPatternLabel(s.openingPattern) || '—';
+  const moveRow = (label, value, pain) => `<tr><td>${esc(label)}</td><td>${esc(val(value, ` ${t('common.mm')}`))}</td><td>${esc(pain ? list(pain.right) : '')}</td><td>${esc(pain ? list(pain.left) : '')}</td></tr>`;
   const palpRows = (items) => items.map((it) => {
     const r = state.palpation.items[it.id] || { right: {}, left: {} };
     return `<tr><td>${esc(it.label)}</td>${['right', 'left'].map((side) => ['pain', 'referred', 'spread'].map((k) => `<td>${yn(r[side]?.[k])}</td>`).join('')).join('')}</tr>`;
@@ -62,75 +62,78 @@ export function buildPrintBody(state, { images = null } = {}) {
   const who = `<span class="p-who">${esc(state.identity.name || '')}${state.identity.date ? ` · ${esc(brDate(state.identity.date))}` : ''}</span>`;
   const structures = (state.painMap.structures || []).map(structureLabel);
   const marked = state.painMap.locations.map((id) => regions.find((r) => r.id === id)?.label || id);
+  const L = (k, p) => esc(t(`print.${k}`, p));
+  const age = state.identity.age === '' || state.identity.age == null ? '—' : t('common.years', { count: Number(state.identity.age), n: state.identity.age });
+  const info = languageInfo();
 
-  return `<article class="p-doc">
-  <header class="p-head"><div class="p-brand">${APP_NAME}<small>Avaliação da ATM e hábitos orais</small></div><div class="p-meta">Ficha de avaliação · ${esc(brDate(state.identity.date))}</div></header>
+  return `<article class="p-doc" lang="${getLanguage()}" dir="${info.dir || 'ltr'}">
+  <header class="p-head"><div class="p-brand">${APP_NAME}<small>${L('subtitle')}</small></div><div class="p-meta">${L('formOf', { date: brDate(state.identity.date) })}</div></header>
   <section class="p-id">
-    <div>Paciente<b>${esc(state.identity.name || '—')}</b></div><div>Idade<b>${esc(val(state.identity.age, ' anos'))}</b></div><div>Data da avaliação<b>${esc(brDate(state.identity.date))}</b></div>
-    <div style="grid-column:1/-1">Profissional responsável<b>${esc(state.identity.professional || '—')}</b></div>
+    <div>${L('patient')}<b>${esc(state.identity.name || '—')}</b></div><div>${L('age')}<b>${esc(age)}</b></div><div>${L('evalDate')}<b>${esc(brDate(state.identity.date))}</b></div>
+    <div style="grid-column:1/-1">${L('professional')}<b>${esc(state.identity.professional || '—')}</b></div>
   </section>
-  ${notes('Anotações iniciais', state.identity.notes)}
+  ${notes(t('print.initialNotes'), state.identity.notes)}
 
-  <section class="p-sec"><h2>1. Sintomas${who}</h2>
-    <table class="p-table"><thead><tr><th></th><th>Lado direito</th><th>Lado esquerdo</th></tr></thead><tbody>
-      <tr><td>Cefaleia (últimos 30 dias)</td><td>${esc(list(s.headache.right))}${s.headache.otherRight ? ` — ${esc(s.headache.otherRight)}` : ''}</td><td>${esc(list(s.headache.left))}${s.headache.otherLeft ? ` — ${esc(s.headache.otherLeft)}` : ''}</td></tr>
-      <tr><td>Ruídos na abertura/fechamento</td><td>${esc(list(s.sounds.openRight))}</td><td>${esc(list(s.sounds.openLeft))}</td></tr>
-      <tr><td>Ruídos na lateralidade</td><td>${esc(list(s.sounds.lateralRight))}</td><td>${esc(list(s.sounds.lateralLeft))}</td></tr>
-      <tr><td>Travamento articular</td><td>${esc(list(s.locking.right))}</td><td>${esc(list(s.locking.left))}</td></tr>
+  <section class="p-sec"><h2>${L('symptoms')}${who}</h2>
+    <table class="p-table"><thead><tr><th></th><th>${esc(t('common.rightSide'))}</th><th>${esc(t('common.leftSide'))}</th></tr></thead><tbody>
+      <tr><td>${L('headache30')}</td><td>${esc(list(s.headache.right))}${s.headache.otherRight ? ` — ${esc(s.headache.otherRight)}` : ''}</td><td>${esc(list(s.headache.left))}${s.headache.otherLeft ? ` — ${esc(s.headache.otherLeft)}` : ''}</td></tr>
+      <tr><td>${L('soundsOpen')}</td><td>${esc(list(s.sounds.openRight))}</td><td>${esc(list(s.sounds.openLeft))}</td></tr>
+      <tr><td>${L('soundsLateral')}</td><td>${esc(list(s.sounds.lateralRight))}</td><td>${esc(list(s.sounds.lateralLeft))}</td></tr>
+      <tr><td>${L('locking')}</td><td>${esc(list(s.locking.right))}</td><td>${esc(list(s.locking.left))}</td></tr>
     </tbody></table>
-    <div class="p-row" style="margin-top:4px"><span>Padrão de abertura e fechamento</span><b>${esc(pattern)}</b></div>
-    ${notes('Observações', s.notes)}
+    <div class="p-row" style="margin-top:4px"><span>${L('pattern')}</span><b>${esc(pattern)}</b></div>
+    ${notes(t('print.notes'), s.notes)}
   </section>
 
-  <section class="p-sec"><h2>2. Movimentos mandibulares${who}</h2>
-    <div class="p-row"><span>Dente de referência</span><b>${esc(m.toothReference || '—')}</b></div>
-    <table class="p-table" style="margin-top:4px"><thead><tr><th>Movimento</th><th>Medida</th><th>Dor — direito</th><th>Dor — esquerdo</th></tr></thead><tbody>
-      ${moveRow('Abertura sem dor', m.painFreeOpening)}
-      ${moveRow('Abertura máxima', m.maxOpening, m.pain.maxOpening)}
-      ${moveRow('Lateralidade direita', m.lateralRight, m.pain.lateralRight)}
-      ${moveRow('Lateralidade esquerda', m.lateralLeft, m.pain.lateralLeft)}
-      ${moveRow('Protrusão', m.protrusion, m.pain.protrusion)}
+  <section class="p-sec"><h2>${L('movement')}${who}</h2>
+    <div class="p-row"><span>${L('toothRef')}</span><b>${esc(m.toothReference || '—')}</b></div>
+    <table class="p-table" style="margin-top:4px"><thead><tr><th>${L('movementCol')}</th><th>${L('measure')}</th><th>${L('painRight')}</th><th>${L('painLeft')}</th></tr></thead><tbody>
+      ${moveRow(t('movement.painFreeOpening'), m.painFreeOpening)}
+      ${moveRow(t('movement.maxOpening'), m.maxOpening, m.pain.maxOpening)}
+      ${moveRow(t('movement.lateralRight'), m.lateralRight, m.pain.lateralRight)}
+      ${moveRow(t('movement.lateralLeft'), m.lateralLeft, m.pain.lateralLeft)}
+      ${moveRow(t('movement.protrusion'), m.protrusion, m.pain.protrusion)}
     </tbody></table>
   </section>
 
-  <section class="p-sec"><h2>3. Palpação${who}</h2>
-    <table class="p-table"><thead><tr><th rowspan="2">Estrutura</th><th colspan="3">Lado direito</th><th colspan="3">Lado esquerdo</th></tr><tr><th>Dor</th><th>Referida</th><th>Espalhamento</th><th>Dor</th><th>Referida</th><th>Espalhamento</th></tr></thead><tbody>
-      <tr><th colspan="7">Músculos mastigatórios</th></tr>${palpRows(palpationGroups.muscles)}
-      <tr><th colspan="7">ATM</th></tr>${palpRows(palpationGroups.atm)}
-      <tr><th colspan="7">Regiões acessórias</th></tr>${palpRows(palpationGroups.accessory)}
+  <section class="p-sec"><h2>${L('palpation')}${who}</h2>
+    <table class="p-table"><thead><tr><th rowspan="2">${L('structure')}</th><th colspan="3">${esc(t('common.rightSide'))}</th><th colspan="3">${esc(t('common.leftSide'))}</th></tr><tr>${[0, 1].map(() => `<th>${esc(t('palpation.pain'))}</th><th>${esc(t('palpation.referredShort'))}</th><th>${esc(t('palpation.spread'))}</th>`).join('')}</tr></thead><tbody>
+      <tr><th colspan="7">${esc(t('palpation.muscles'))}</th></tr>${palpRows(palpationGroups.muscles)}
+      <tr><th colspan="7">${esc(t('palpation.atm'))}</th></tr>${palpRows(palpationGroups.atm)}
+      <tr><th colspan="7">${esc(t('palpation.accessory'))}</th></tr>${palpRows(palpationGroups.accessory)}
     </tbody></table>
-    ${notes('Observações', state.palpation.notes)}
+    ${notes(t('print.notes'), state.palpation.notes)}
   </section>
 
-  <section class="p-sec"><h2>4. Mapa da dor${who}</h2>
-    <div class="p-row"><span>Estruturas com dor</span><b>${esc(structures.length ? structures.join(', ') : '—')}</b></div>
-    ${marked.length ? `<div class="p-map">${faceSvgMarkup(state.painMap.locations)}<div class="p-row"><span>Locais no rosto (mapa antigo)</span><b>${esc(marked.join(', '))}</b></div></div>` : ''}
-    ${images ? `<div class="p-3d" style="grid-template-columns:repeat(${Object.keys(images).length},1fr)">${Object.entries(images).map(([k, src]) => { const l = PRINT_VIEW_LABELS[k] || k; return `<figure><img src="${src}" alt="${l}"><figcaption>${l}</figcaption></figure>`; }).join('')}</div><div class="p-credit">${esc(ANATOMY_CREDIT)}</div>` : ''}
-    ${notes('Observações e trajetos', state.painMap.notes)}
+  <section class="p-sec"><h2>${L('painMap')}${who}</h2>
+    <div class="p-row"><span>${L('painStructures')}</span><b>${esc(structures.length ? structures.join(', ') : '—')}</b></div>
+    ${marked.length ? `<div class="p-map">${faceSvgMarkup(state.painMap.locations)}<div class="p-row"><span>${L('legacyLocations')}</span><b>${esc(marked.join(', '))}</b></div></div>` : ''}
+    ${images ? `<div class="p-3d" style="grid-template-columns:repeat(${Object.keys(images).length},1fr)">${Object.entries(images).map(([k, src]) => { const l = esc(t(`print.views.${k}`)); return `<figure><img src="${src}" alt="${l}"><figcaption>${l}</figcaption></figure>`; }).join('')}</div><div class="p-credit">${esc(anatomyCredit())}</div>` : ''}
+    ${notes(t('print.pathNotes'), state.painMap.notes)}
   </section>
 
-  <section class="p-sec"><h2>5. Hábitos orais (OBC)${who}</h2>
-    <h3>Durante o sono</h3>
-    <table class="p-table p-obc"><tbody>${obcRows(sleepItems, 1, 'sleep', sleepFrequency)}</tbody></table>
-    <h3>Durante a vigília</h3>
-    <table class="p-table p-obc"><tbody>${obcRows(awakeItems, 3, 'awake', awakeFrequency)}</tbody></table>
-    ${notes('Observações', state.habits.notes)}
+  <section class="p-sec"><h2>${L('habits')}${who}</h2>
+    <h3>${L('duringSleep')}</h3>
+    <table class="p-table p-obc"><tbody>${obcRows(obcSleep(), 1, 'sleep', sleepScale())}</tbody></table>
+    <h3>${L('duringAwake')}</h3>
+    <table class="p-table p-obc"><tbody>${obcRows(obcAwake(), 3, 'awake', awakeScale())}</tbody></table>
+    ${notes(t('print.notes'), state.habits.notes)}
   </section>
 
-  <div class="p-sign"><div>Assinatura e carimbo do profissional</div><div>Assinatura do paciente / responsável</div></div>
-  <div class="p-foot">Gerado pelo ${APP_NAME} · documento de registro clínico, sem interpretação diagnóstica automática.</div>
+  <div class="p-sign"><div>${L('signPro')}</div><div>${L('signPatient')}</div></div>
+  <div class="p-foot">${L('footer', { app: APP_NAME })}</div>
 </article>`;
 }
 
 export function buildPrintDocument(state, opts) {
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(`Ficha — ${state.identity.name || 'paciente'}`)}</title><style>body{margin:0}${PRINT_CSS}</style></head><body>${buildPrintBody(state, opts)}</body></html>`;
+  return `<!doctype html><html lang="${getLanguage()}" dir="${languageInfo().dir || 'ltr'}"><head><meta charset="utf-8"><title>${esc(t('print.docTitle', { name: state.identity.name || t('print.patientFallback') }))}</title><style>body{margin:0}${PRINT_CSS}</style></head><body>${buildPrintBody(state, opts)}</body></html>`;
 }
 
 /** Abre a impressão do sistema (dá para escolher a impressora ou "Salvar como PDF"). */
 export async function printForm(state, opts = {}) {
   if (isNative()) {
     const { Printer } = await import('@capgo/capacitor-printer');
-    await Printer.printHtml({ name: `Ficha ${state.identity.name || 'ATM'}`, html: buildPrintDocument(state, opts) });
+    await Printer.printHtml({ name: t('print.docTitle', { name: state.identity.name || t('print.patientFallback') }), html: buildPrintDocument(state, opts) });
     return;
   }
   let root = document.querySelector('#print-root');

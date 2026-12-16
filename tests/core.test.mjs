@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createInitialState, getAtPath, getProgress, setAtPath, stageDone, sleepItems, awakeItems, normalizeState } from '../src/core.js';
+import { createInitialState, getAtPath, getProgress, setAtPath, stageDone, obcSleep, obcAwake, normalizeState } from '../src/core.js';
 
 test('assessment starts empty and contains every OBC item', () => {
   const state = createInitialState();
   assert.equal(state.identity.name, '');
-  assert.equal(sleepItems.length, 2);
-  assert.equal(awakeItems.length, 19);
+  assert.equal(obcSleep().length, 2);
+  assert.equal(obcAwake().length, 19);
   assert.equal(Object.keys(state.habits.awake).length, 19);
 });
 

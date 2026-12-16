@@ -1,14 +1,16 @@
 import {
-  APP_NAME, STORAGE_KEY, stages, sleepItems, awakeItems, palpationGroups, regions,
-  sleepFrequency, awakeFrequency, openingPatterns, painSites, faceSvgMarkup,
+  APP_NAME, STORAGE_KEY, stages, obcSleep, obcAwake, palpationGroups, regions,
+  sleepScale, awakeScale, OPENING_PATTERNS, openingPatternLabel, choiceOptions, choiceLabel,
+  HEADACHE_SITES, SOUND_TYPES, LOCKING_TYPES, painSites, faceSvgMarkup,
   createInitialState, normalizeState, getAtPath, setAtPath, getProgress, stageDone,
 } from './core.js';
+import { t, formatDate, formatDateTime, formatNumber, getLanguage, languageInfo, availableLanguages, setLanguage, onLanguageChange } from './i18n/index.js';
 import * as auth from './auth/index.js';
 import * as drive from './drive.js';
 import { printForm } from './print.js';
 import { icon, brandMark, googleLogo } from './ui/icons.js';
 import { confirmDialog, sheet } from './ui/dialog.js';
-import { STRUCTURES_3D, structureLabel, ANATOMY_CREDIT } from './anatomy/structures.js';
+import { STRUCTURES_3D, structureLabel, anatomyCredit } from './anatomy/structures.js';
 import { VIEWS_2D } from './anatomy/views.js';
 import { imageUrl as atlasImageUrl } from './anatomy/flat.js';
 
@@ -62,12 +64,12 @@ function setSync(status) {
 }
 function syncText() {
   return {
-    idle: state.meta.driveFileId ? 'Salvo no Google Drive' : 'Ainda não salvo no Drive',
-    dirty: 'Alterações não salvas…',
-    saving: 'Salvando no Drive…',
-    saved: 'Salvo no Google Drive',
-    offline: 'Sem conexão — salvo neste dispositivo',
-    error: 'Falha ao salvar no Drive',
+    idle: t(state.meta.driveFileId ? 'sync.idle' : 'sync.idleNew'),
+    dirty: t('sync.dirty'),
+    saving: t('sync.saving'),
+    saved: t('sync.saved'),
+    offline: t('sync.offline'),
+    error: t('sync.error'),
   }[syncStatus];
 }
 /** Salva o rascunho no aparelho na hora e no Google Drive alguns segundos depois. */
@@ -75,7 +77,7 @@ function persist(show = false) {
   try {
     writeDraft();
   } catch {
-    if (show) showToast('Não foi possível salvar neste dispositivo');
+    if (show) showToast(t('toast.deviceSaveFail'));
   }
   updateProgress();
   clearTimeout(driveTimer);
@@ -88,12 +90,12 @@ async function syncToDrive(show) {
   if (saving) { saveAgain = true; return saving; }
   if (!String(state.identity.name).trim()) {
     setSync('dirty');
-    if (show) showToast('Preencha o nome do paciente para salvar no Drive');
+    if (show) showToast(t('toast.nameRequired'));
     return;
   }
   if (!navigator.onLine) {
     setSync('offline');
-    if (show) showToast('Sem conexão. A ficha fica neste dispositivo e vai para o Drive quando a internet voltar.');
+    if (show) showToast(t('toast.offlineSave'));
     return;
   }
   const snapshot = state;
@@ -105,7 +107,7 @@ async function syncToDrive(show) {
       snapshot.meta.driveFileId = fileId;
       if (snapshot === state) { writeDraft(); setSync(saveAgain ? 'dirty' : 'saved'); }
       forms = null; // a lista será recarregada
-      if (show) showToast('Ficha salva no Google Drive');
+      if (show) showToast(t('toast.savedDrive'));
     } catch (error) {
       console.error(error);
       if (snapshot === state) setSync(navigator.onLine ? 'error' : 'offline');
@@ -118,18 +120,19 @@ async function syncToDrive(show) {
 }
 function friendlyError(error) {
   const msg = String(error?.message || error);
-  if (msg === 'config-missing') return 'Login do Google ainda não configurado neste app (falta o ID do cliente OAuth).';
-  if (msg === 'drive-denied') return 'É preciso permitir o acesso ao Google Drive para salvar as fichas.';
-  if (msg === 'cancelled' || /cancel/i.test(msg)) return 'Login cancelado.';
-  if (msg === 'not-signed-in') return 'Sua sessão expirou. Entre de novo com o Google.';
-  if (error?.status === 403) return 'O Google Drive recusou o acesso. Entre de novo e permita o acesso ao Drive.';
-  return msg.length > 140 ? 'Não foi possível falar com o Google Drive. Tente de novo.' : msg;
+  if (msg === 'config-missing') return t('errors.configMissing');
+  if (msg === 'drive-denied') return t('errors.driveDenied');
+  if (msg === 'cancelled' || /cancel/i.test(msg)) return t('errors.cancelled');
+  if (msg === 'not-signed-in') return t('errors.expired');
+  if (msg === 'gis-load') return t('errors.gisLoad');
+  if (error?.status === 403) return t('errors.forbidden');
+  return msg.length > 140 || /Drive/.test(msg) ? t('errors.generic') : msg;
 }
 function safe(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
 }
-const SIDE = { right: 'Lado direito', left: 'Lado esquerdo' };
-const sideLabel = (side) => `<span class="side-tag side-tag--${side}"><span class="side-dot"></span>${SIDE[side]}</span>`;
+const SIDE = { get right() { return t('common.rightSide'); }, get left() { return t('common.leftSide'); } };
+const sideLabel = (side) => `<span class="side-tag side-tag--${side}"><span class="side-dot"></span>${safe(SIDE[side])}</span>`;
 
 // ---------- componentes de formulário ----------
 function field(path, label, { type = 'text', placeholder = '', span = 6, help = '', min, step, inputmode = '', autocomplete = 'off', required = false, suffix = '' } = {}) {
@@ -145,7 +148,7 @@ function field(path, label, { type = 'text', placeholder = '', span = 6, help = 
     : `<input class="input" id="${id}" data-model="${safe(path)}" type="${type}" value="${safe(value)}" placeholder="${safe(placeholder)}" ${attrs}>`;
   return `<div class="field" style="--span:${span}"><label class="label" for="${id}">${safe(label)}${required ? '<span class="req" aria-hidden="true">*</span>' : ''}</label>${suffix ? `<div class="input-group">${control}<span class="input-suffix">${safe(suffix)}</span></div>` : control}${help ? `<p class="help" id="${helpId}">${safe(help)}</p>` : ''}</div>`;
 }
-function chips(path, options, mode = 'multi', label = 'Opções') {
+function chips(path, options, mode = 'multi', label = t('form.options')) {
   const value = getAtPath(state, path);
   const selected = mode === 'multi' ? (Array.isArray(value) ? value : []) : [value].filter(Boolean);
   return `<div class="chips" role="group" aria-label="${safe(label)}">${options.map(option => {
@@ -159,7 +162,7 @@ function section(title, hint = '', extra = '') {
   return `<div class="section-head"><h3 class="section-title">${safe(title)}</h3>${hint ? `<span class="section-hint">${safe(hint)}</span>` : ''}${extra}</div>`;
 }
 function stageHeader(title, subtitle) {
-  return `<header class="stage-header"><span class="stage-kicker">Etapa ${currentStage + 1} de ${stages.length}</span><h2 class="stage-title" id="stage-title" tabindex="-1">${safe(title)}</h2><p class="stage-sub">${safe(subtitle)}</p></header>`;
+  return `<header class="stage-header"><span class="stage-kicker">${safe(t('stages.stepOf', { n: currentStage + 1, total: stages.length }))}</span><h2 class="stage-title" id="stage-title" tabindex="-1">${safe(title)}</h2><p class="stage-sub">${safe(subtitle)}</p></header>`;
 }
 function callout(html, kind = 'info') {
   return `<div class="callout callout--${kind}">${icon(kind === 'warn' ? 'alert' : kind === 'drive' ? 'drive' : 'info')}<div>${html}</div></div>`;
@@ -167,75 +170,76 @@ function callout(html, kind = 'info') {
 
 // ---------- etapas da ficha ----------
 function stagePatient() {
-  return `${stageHeader('Identificação do atendimento', 'Dados básicos da pessoa atendida e da avaliação.')}
+  return `${stageHeader(t('patient.title'), t('patient.sub'))}
     <div class="grid">
-      ${field('identity.name', 'Nome do paciente', { span: 8, placeholder: 'Ex.: Maria da Silva', required: true, help: 'Obrigatório para salvar no Google Drive.' })}
-      ${field('identity.age', 'Idade', { type: 'number', span: 4, min: 0, step: 1, inputmode: 'numeric', placeholder: 'Anos', suffix: 'anos' })}
-      ${field('identity.date', 'Data da avaliação', { type: 'date', span: 4 })}
-      ${field('identity.professional', 'Profissional responsável', { span: 8, placeholder: 'Nome e registro profissional (ex.: CREFITO)', autocomplete: 'name' })}
-      ${field('identity.notes', 'Anotações iniciais', { type: 'textarea', span: 12, placeholder: 'Motivo da avaliação, encaminhamento ou contexto relevante…' })}
+      ${field('identity.name', t('patient.name'), { span: 8, placeholder: t('patient.namePlaceholder'), required: true, help: t('patient.nameHelp') })}
+      ${field('identity.age', t('patient.age'), { type: 'number', span: 4, min: 0, step: 1, inputmode: 'numeric', placeholder: t('patient.agePlaceholder'), suffix: t('common.yearsUnit') })}
+      ${field('identity.date', t('patient.date'), { type: 'date', span: 4 })}
+      ${field('identity.professional', t('patient.professional'), { span: 8, placeholder: t('patient.professionalPlaceholder'), autocomplete: 'name' })}
+      ${field('identity.notes', t('patient.notes'), { type: 'textarea', span: 12, placeholder: t('patient.notesPlaceholder') })}
     </div>
-    ${callout('<strong>Salvamento automático no seu Google Drive.</strong> Cada ficha vira um arquivo na pasta “Form ATM”. O app não tem servidor próprio e não guarda cópias em outro lugar.', 'drive')}`;
+    ${callout(t('patient.driveCallout'), 'drive')}`;
 }
 function stageSymptoms() {
   const sideCard = (side, inner) => `<article class="side-card side-card--${side}">${sideLabel(side)}${inner}</article>`;
-  return `${stageHeader('Sintomas e padrão mandibular', 'Cefaleia, trajetória de abertura, ruídos e travamentos, por lado.')}
-    ${section('Local da cefaleia', 'Últimos 30 dias · marque todos os que se aplicam')}
-    <div class="pair">${['right', 'left'].map(side => sideCard(side, `${chips(`symptoms.headache.${side}`, ['Nenhum', 'Temporal', 'Masseter', 'ATM', 'Outro'], 'multi', `Cefaleia, ${SIDE[side]}`)}${field(`symptoms.headache.other${side === 'right' ? 'Right' : 'Left'}`, 'Outro local (especifique)', { span: 12, placeholder: 'Região ou observação' })}`)).join('')}</div>
-    ${section('Padrão de abertura e fechamento', 'Escolha um')}
-    <div class="panel">${chips('symptoms.openingPattern', openingPatterns.map(([value, label]) => ({ value, label })), 'single', 'Padrão de abertura e fechamento')}</div>
-    ${section('Ruídos articulares', 'Marque todos os que se aplicam')}
-    <div class="pair">${['right', 'left'].map(side => sideCard(side, `<p class="mini-label">Na abertura e fechamento</p>${chips(`symptoms.sounds.open${side === 'right' ? 'Right' : 'Left'}`, ['Estalido', 'Crepitação'], 'multi', `Ruídos na abertura, ${SIDE[side]}`)}<p class="mini-label">Na lateralidade</p>${chips(`symptoms.sounds.lateral${side === 'right' ? 'Right' : 'Left'}`, ['Estalido', 'Crepitação'], 'multi', `Ruídos na lateralidade, ${SIDE[side]}`)}`)).join('')}</div>
-    ${section('Travamento articular')}
-    <div class="pair">${['right', 'left'].map(side => sideCard(side, chips(`symptoms.locking.${side}`, ['Nenhum', 'Durante abertura', 'Durante fechamento'], 'multi', `Travamento, ${SIDE[side]}`))).join('')}</div>
-    <div class="grid">${field('symptoms.notes', 'Observações sobre sintomas', { type: 'textarea', span: 12, placeholder: 'Frequência, duração ou contexto relatado…' })}</div>`;
+  return `${stageHeader(t('symptoms.title'), t('symptoms.sub'))}
+    ${section(t('symptoms.headache'), t('symptoms.headacheHint'))}
+    <div class="pair">${['right', 'left'].map(side => sideCard(side, `${chips(`symptoms.headache.${side}`, choiceOptions(HEADACHE_SITES), 'multi', t('symptoms.headacheAria', { side: SIDE[side] }))}${field(`symptoms.headache.other${side === 'right' ? 'Right' : 'Left'}`, t('symptoms.otherSite'), { span: 12, placeholder: t('symptoms.otherSitePlaceholder') })}`)).join('')}</div>
+    ${section(t('symptoms.pattern'), t('symptoms.chooseOne'))}
+    <div class="panel">${chips('symptoms.openingPattern', OPENING_PATTERNS.map((value) => ({ value, label: openingPatternLabel(value) })), 'single', t('symptoms.pattern'))}</div>
+    ${section(t('symptoms.sounds'), t('symptoms.markAll'))}
+    <div class="pair">${['right', 'left'].map(side => sideCard(side, `<p class="mini-label">${safe(t('symptoms.duringOpenClose'))}</p>${chips(`symptoms.sounds.open${side === 'right' ? 'Right' : 'Left'}`, choiceOptions(SOUND_TYPES), 'multi', t('symptoms.soundsOpenAria', { side: SIDE[side] }))}<p class="mini-label">${safe(t('symptoms.duringLateral'))}</p>${chips(`symptoms.sounds.lateral${side === 'right' ? 'Right' : 'Left'}`, choiceOptions(SOUND_TYPES), 'multi', t('symptoms.soundsLateralAria', { side: SIDE[side] }))}`)).join('')}</div>
+    ${section(t('symptoms.locking'))}
+    <div class="pair">${['right', 'left'].map(side => sideCard(side, chips(`symptoms.locking.${side}`, choiceOptions(LOCKING_TYPES), 'multi', t('symptoms.lockingAria', { side: SIDE[side] })))).join('')}</div>
+    <div class="grid">${field('symptoms.notes', t('symptoms.notes'), { type: 'textarea', span: 12, placeholder: t('symptoms.notesPlaceholder') })}</div>`;
 }
 const movements = [
-  { key: 'painFreeOpening', title: 'Abertura sem dor', help: 'Maior abertura realizada sem dor.' },
-  { key: 'maxOpening', title: 'Abertura máxima', pain: true },
-  { key: 'lateralRight', title: 'Lateralidade direita', pain: true },
-  { key: 'lateralLeft', title: 'Lateralidade esquerda', pain: true },
-  { key: 'protrusion', title: 'Protrusão', pain: true },
+  { key: 'painFreeOpening', get title() { return t('movement.painFreeOpening'); }, get help() { return t('movement.painFreeHelp'); } },
+  { key: 'maxOpening', get title() { return t('movement.maxOpening'); }, pain: true },
+  { key: 'lateralRight', get title() { return t('movement.lateralRight'); }, pain: true },
+  { key: 'lateralLeft', get title() { return t('movement.lateralLeft'); }, pain: true },
+  { key: 'protrusion', get title() { return t('movement.protrusion'); }, pain: true },
 ];
 function measureCard({ key, title, help, pain }) {
   const id = `f-movement-${key}`;
   return `<article class="measure">
     <label class="measure-title" for="${id}">${safe(title)}</label>
-    <div class="input-group input-group--measure"><input class="input input--measure" id="${id}" type="number" min="0" step="0.5" inputmode="decimal" data-model="movement.${key}" value="${safe(state.movement[key])}" placeholder="0"><span class="input-suffix">mm</span></div>
+    <div class="input-group input-group--measure"><input class="input input--measure" id="${id}" type="number" min="0" step="0.5" inputmode="decimal" data-model="movement.${key}" value="${safe(state.movement[key])}" placeholder="0"><span class="input-suffix">${safe(t('common.mm'))}</span></div>
     ${help ? `<p class="help">${safe(help)}</p>` : ''}
-    ${pain ? `<div class="measure-pain"><p class="mini-label">Dor relatada</p>${['right', 'left'].map(side => `<div class="measure-side">${sideLabel(side)}${chips(`movement.pain.${key}.${side}`, painSites, 'multi', `Dor em ${title}, ${SIDE[side]}`)}</div>`).join('')}</div>` : ''}
+    ${pain ? `<div class="measure-pain"><p class="mini-label">${safe(t('movement.reportedPain'))}</p>${['right', 'left'].map(side => `<div class="measure-side">${sideLabel(side)}${chips(`movement.pain.${key}.${side}`, choiceOptions(painSites), 'multi', t('movement.painAria', { movement: title, side: SIDE[side] }))}</div>`).join('')}</div>` : ''}
   </article>`;
 }
 function stageMovement() {
-  return `${stageHeader('Movimentos mandibulares', 'Medidas em milímetros e locais de dor durante cada movimento.')}
-    ${section('Dente de referência')}
-    <div class="panel">${chips('movement.toothReference', ['11', '21'], 'single', 'Dente de referência')}</div>
-    ${section('Abertura')}
+  return `${stageHeader(t('movement.title'), t('movement.sub'))}
+    ${section(t('movement.toothRef'))}
+    <div class="panel">${chips('movement.toothReference', ['11', '21'], 'single', t('movement.toothRef'))}</div>
+    ${section(t('movement.opening'))}
     <div class="measures">${movements.slice(0, 2).map(measureCard).join('')}</div>
-    ${section('Lateralidade e protrusão')}
+    ${section(t('movement.lateralProtrusion'))}
     <div class="measures measures--3">${movements.slice(2).map(measureCard).join('')}</div>
-    ${callout('Valores decimais são aceitos (ex.: 7,5). O app registra as medidas; não calcula diagnóstico nem interpreta resultados.')}`;
+    ${callout(safe(t('movement.decimals')))}`;
 }
-const METRICS = [['pain', 'Dor'], ['referred', 'Dor referida'], ['spread', 'Espalhamento']];
+const METRIC_KEYS = ['pain', 'referred', 'spread'];
+const metrics = () => METRIC_KEYS.map((k) => [k, t(`palpation.${k}`)]);
 function yesNo(path, label) {
   const v = getAtPath(state, path) || '';
-  return `<div class="yn" role="group" aria-label="${safe(label)}">${[['N', 'Não'], ['S', 'Sim']].map(([val, text]) => `<button type="button" class="yn-btn${v === val ? ' is-on' : ''} yn-btn--${val}" data-choice-path="${path}" data-choice-mode="single" data-value="${val}" aria-pressed="${v === val}">${text}</button>`).join('')}</div>`;
+  return `<div class="yn" role="group" aria-label="${safe(label)}">${[['N', t('common.no')], ['S', t('common.yes')]].map(([val, text]) => `<button type="button" class="yn-btn${v === val ? ' is-on' : ''} yn-btn--${val}" data-choice-path="${path}" data-choice-mode="single" data-value="${val}" aria-pressed="${v === val}">${text}</button>`).join('')}</div>`;
 }
 function palpationGroup(key, title, items) {
-  const answered = items.reduce((n, item) => n + ['right', 'left'].reduce((m, side) => m + METRICS.filter(([k]) => state.palpation.items[item.id][side][k]).length, 0), 0);
+  const answered = items.reduce((n, item) => n + ['right', 'left'].reduce((m, side) => m + metrics().filter(([k]) => state.palpation.items[item.id][side][k]).length, 0), 0);
   const total = items.length * 6;
-  return `${section(title, `${answered} de ${total} respondidas`, `<button type="button" class="btn btn-ghost btn-sm" data-action="fill-no" data-group="${key}">Marcar restantes como “Não”</button>`)}
+  return `${section(title, t('common.answeredOf', { done: answered, total }), `<button type="button" class="btn btn-ghost btn-sm" data-action="fill-no" data-group="${key}">${safe(t('palpation.fillNo'))}</button>`)}
     <div class="palp">
-      <div class="palp-head" aria-hidden="true"><span></span>${['right', 'left'].map(side => `<span class="palp-head-side">${sideLabel(side)}<span class="palp-head-metrics">${METRICS.map(([, m]) => `<span>${m}</span>`).join('')}</span></span>`).join('')}</div>
-      ${items.map(item => `<div class="palp-item" role="group" aria-labelledby="pn-${item.id}"><p class="palp-name" id="pn-${item.id}">${safe(item.label)}</p>${['right', 'left'].map(side => `<div class="palp-side palp-side--${side}"><span class="palp-side-label">${sideLabel(side)}</span>${METRICS.map(([metric, mLabel]) => `<div class="palp-metric"><span class="palp-metric-label">${mLabel}</span>${yesNo(`palpation.items.${item.id}.${side}.${metric}`, `${item.label}, ${SIDE[side]}, ${mLabel}`)}</div>`).join('')}</div>`).join('')}</div>`).join('')}
+      <div class="palp-head" aria-hidden="true"><span></span>${['right', 'left'].map(side => `<span class="palp-head-side">${sideLabel(side)}<span class="palp-head-metrics">${metrics().map(([, m]) => `<span>${safe(m)}</span>`).join('')}</span></span>`).join('')}</div>
+      ${items.map(item => `<div class="palp-item" role="group" aria-labelledby="pn-${item.id}"><p class="palp-name" id="pn-${item.id}">${safe(item.label)}</p>${['right', 'left'].map(side => `<div class="palp-side palp-side--${side}"><span class="palp-side-label">${sideLabel(side)}</span>${metrics().map(([metric, mLabel]) => `<div class="palp-metric"><span class="palp-metric-label">${safe(mLabel)}</span>${yesNo(`palpation.items.${item.id}.${side}.${metric}`, `${item.label}, ${SIDE[side]}, ${mLabel}`)}</div>`).join('')}</div>`).join('')}</div>`).join('')}
     </div>`;
 }
 function stagePalpation() {
-  return `${stageHeader('Palpação', 'Para cada estrutura, registre dor, dor referida e espalhamento em cada lado.')}
-    ${palpationGroup('muscles', 'Músculos mastigatórios', palpationGroups.muscles)}
-    ${palpationGroup('atm', 'ATM', palpationGroups.atm)}
-    ${palpationGroup('accessory', 'Regiões acessórias', palpationGroups.accessory)}
-    <div class="grid">${field('palpation.notes', 'Observações da palpação', { type: 'textarea', span: 12, placeholder: 'Achados relevantes ou observações…' })}</div>`;
+  return `${stageHeader(t('palpation.title'), t('palpation.sub'))}
+    ${palpationGroup('muscles', t('palpation.muscles'), palpationGroups.muscles)}
+    ${palpationGroup('atm', t('palpation.atm'), palpationGroups.atm)}
+    ${palpationGroup('accessory', t('palpation.accessory'), palpationGroups.accessory)}
+    <div class="grid">${field('palpation.notes', t('palpation.notes'), { type: 'textarea', span: 12, placeholder: t('palpation.notesPlaceholder') })}</div>`;
 }
 let painMapMode = localStorage.getItem('form-atm-painmap-mode') || '2d';
 let atlasView = localStorage.getItem('form-atm-atlas-view') || 'front';
@@ -243,68 +247,69 @@ let atlasHover = null;
 const viewerLayers = { bone: true, muscle: true };
 let viewer = null;
 function stagePainMap() {
-  const tabs = [['2d', 'Ilustração'], ['3d', 'Cabeça 3D']];
+  const tabs = [['2d', t('painMap.tab2d')], ['3d', t('painMap.tab3d')]];
   const marked = state.painMap.structures || [];
-  const intro = painMapMode === '3d' ? 'Gire a cabeça e toque nos músculos para marcar onde dói.' : 'Toque nos músculos para marcar onde dói. Troque a vista para ver os lados e as estruturas profundas.';
-  return `${stageHeader('Mapa da dor', intro)}
-    <div class="seg-tabs" role="tablist" aria-label="Tipo de mapa">${tabs.map(([id, label]) => `<button type="button" role="tab" class="seg-tab${painMapMode === id ? ' is-on' : ''}" aria-selected="${painMapMode === id}" data-action="painmap-mode" data-mode="${id}">${label}</button>`).join('')}</div>
+  const intro = painMapMode === '3d' ? t('painMap.intro3d') : t('painMap.intro2d');
+  return `${stageHeader(t('painMap.title'), intro)}
+    <div class="seg-tabs" role="tablist" aria-label="${safe(t('painMap.tabsAria'))}">${tabs.map(([id, label]) => `<button type="button" role="tab" class="seg-tab${painMapMode === id ? ' is-on' : ''}" aria-selected="${painMapMode === id}" data-action="painmap-mode" data-mode="${id}">${safe(label)}</button>`).join('')}</div>
     ${painMapMode === '3d' ? painMap3d() : painMap2d()}
     ${legacyLocations()}
     ${structList(marked)}
-    <div class="grid">${field('painMap.notes', 'Observações e trajetos', { type: 'textarea', span: 12, placeholder: 'Ex.: ponto doloroso pré-auricular que irradia para a têmpora…' })}</div>
-    <p class="fineprint">${safe(ANATOMY_CREDIT)} Ilustração de referência de um adulto; não representa a anatomia do paciente.</p>`;
+    <div class="grid">${field('painMap.notes', t('painMap.notes'), { type: 'textarea', span: 12, placeholder: t('painMap.notesPlaceholder') })}</div>
+    <p class="fineprint">${safe(anatomyCredit())} ${safe(t('painMap.disclaimer'))}</p>`;
 }
 function painMap2d() {
   const current = VIEWS_2D.find((v) => v.id === atlasView) || VIEWS_2D[0];
   return `<div class="atlas">
       <div class="atlas-stage">
-        <canvas class="atlas-canvas" id="atlas-canvas" role="img" aria-label="Ilustração anatômica, vista ${safe(current.label.toLowerCase())}. Use a lista de estruturas abaixo para marcar pelo teclado."></canvas>
+        <canvas class="atlas-canvas" id="atlas-canvas" role="img" aria-label="${safe(t('painMap.canvasAria', { view: current.label.toLowerCase() }))}"></canvas>
         <div class="atlas-pins" id="atlas-pins" aria-hidden="true"></div>
         <div class="viewer-tip" id="atlas-tip" hidden></div>
         <div class="atlas-caption"><strong>${safe(current.label)}</strong>${current.hint ? `<span>${safe(current.hint)}</span>` : ''}</div>
       </div>
-      <div class="atlas-views" role="tablist" aria-label="Vistas">${VIEWS_2D.map((v) => `<button type="button" role="tab" class="atlas-thumb${v.id === current.id ? ' is-on' : ''}" aria-selected="${v.id === current.id}" data-action="atlas-view" data-view="${v.id}"><img src="${atlasImageUrl(v.id)}" alt="" loading="lazy" decoding="async"><span class="atlas-thumb-label">${safe(v.label)}</span><span class="count" data-view-count="${v.id}" hidden></span></button>`).join('')}</div>
+      <div class="atlas-views" role="tablist" aria-label="${safe(t('painMap.viewsAria'))}">${VIEWS_2D.map((v) => `<button type="button" role="tab" class="atlas-thumb${v.id === current.id ? ' is-on' : ''}" aria-selected="${v.id === current.id}" data-action="atlas-view" data-view="${v.id}"><img src="${atlasImageUrl(v.id)}" alt="" loading="lazy" decoding="async"><span class="atlas-thumb-label">${safe(v.label)}</span><span class="count" data-view-count="${v.id}" hidden></span></button>`).join('')}</div>
     </div>`;
 }
 function legacyLocations() {
   const locs = state.painMap.locations || [];
   if (!locs.length) return '';
-  return `<div class="callout callout--info">${icon('info')}<div><strong>Locais marcados no mapa antigo do rosto</strong><p>${safe(locs.map((id) => regions.find((r) => r.id === id)?.label || id).join(', '))}</p><button type="button" class="btn btn-ghost btn-sm" data-action="clear-legacy">Remover estes locais</button></div></div>`;
+  return `<div class="callout callout--info">${icon('info')}<div><strong>${safe(t('painMap.legacyTitle'))}</strong><p>${safe(locs.map((id) => regions.find((r) => r.id === id)?.label || id).join(', '))}</p><button type="button" class="btn btn-ghost btn-sm" data-action="clear-legacy">${safe(t('painMap.legacyRemove'))}</button></div></div>`;
 }
 function structList(marked) {
-  return `${section('Estruturas marcadas', marked.length ? `${marked.length} marcada(s)` : 'Toque na ilustração ou use a lista')}
-    <div class="struct-list">${STRUCTURES_3D.map(({ group, label }) => `<div class="struct"><span class="struct-name">${safe(label)}</span><div class="struct-sides">${[['r', 'Direito'], ['l', 'Esquerdo']].map(([side, sl]) => {
+  return `${section(t('painMap.marked'), marked.length ? t('painMap.markedCount', { count: marked.length }) : t('painMap.markedHint'))}
+    <div class="struct-list">${STRUCTURES_3D.map(({ group, label }) => `<div class="struct"><span class="struct-name">${safe(label)}</span><div class="struct-sides">${[['r', t('common.right')], ['l', t('common.left')]].map(([side, sl]) => {
       const key = `${group}_${side}`;
       const on = marked.includes(key);
-      return `<button type="button" class="struct-btn struct-btn--${side}${on ? ' is-on' : ''}" data-action="toggle-structure" data-key="${key}" aria-pressed="${on}" aria-label="${safe(label)}, lado ${sl.toLowerCase()}">${sl}</button>`;
+      return `<button type="button" class="struct-btn struct-btn--${side}${on ? ' is-on' : ''}" data-action="toggle-structure" data-key="${key}" aria-pressed="${on}" aria-label="${safe(t('painMap.sideAria', { name: label, side: sl.toLowerCase() }))}">${safe(sl)}</button>`;
     }).join('')}</div></div>`).join('')}</div>`;
 }
 function painMap3d() {
-  const views = [['front', 'Frente'], ['right', 'Direita'], ['left', 'Esquerda'], ['back', 'Trás']];
+  const views = ['front', 'right', 'left', 'back'].map((id) => [id, t(`painMap.views.${id}`)]);
+  const V = (k) => safe(t(`painMap.viewer.${k}`));
   return `<div class="viewer-wrap">
-      <div class="viewer" id="viewer3d" tabindex="0" role="group" aria-label="Modelo 3D da cabeça e pescoço. Setas giram, mais e menos aproximam. Use a lista de estruturas abaixo para marcar.">
-        <div class="viewer-loading" id="viewer-loading"><span class="spinner"></span><span>Carregando modelo 3D…</span></div>
+      <div class="viewer" id="viewer3d" tabindex="0" role="group" aria-label="${V('aria')}">
+        <div class="viewer-loading" id="viewer-loading"><span class="spinner"></span><span>${V('loading')}</span></div>
         <div class="viewer-tip" id="viewer-tip" hidden></div>
-        <div class="viewer-layers" role="group" aria-label="Camadas">
-          <button type="button" class="layer-btn${viewerLayers.bone ? ' is-on' : ''}" data-action="layer" data-layer="bone" aria-pressed="${viewerLayers.bone}">Ossos</button>
-          <button type="button" class="layer-btn${viewerLayers.muscle ? ' is-on' : ''}" data-action="layer" data-layer="muscle" aria-pressed="${viewerLayers.muscle}">Músculos</button>
+        <div class="viewer-layers" role="group" aria-label="${V('layers')}">
+          <button type="button" class="layer-btn${viewerLayers.bone ? ' is-on' : ''}" data-action="layer" data-layer="bone" aria-pressed="${viewerLayers.bone}">${V('bones')}</button>
+          <button type="button" class="layer-btn${viewerLayers.muscle ? ' is-on' : ''}" data-action="layer" data-layer="muscle" aria-pressed="${viewerLayers.muscle}">${V('muscles')}</button>
         </div>
-        <div class="viewer-zoom"><button type="button" class="vbtn" data-action="zoom" data-dir="in" aria-label="Aproximar">${icon('plus')}</button><button type="button" class="vbtn" data-action="zoom" data-dir="out" aria-label="Afastar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg></button></div>
+        <div class="viewer-zoom"><button type="button" class="vbtn" data-action="zoom" data-dir="in" aria-label="${V('zoomIn')}">${icon('plus')}</button><button type="button" class="vbtn" data-action="zoom" data-dir="out" aria-label="${V('zoomOut')}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg></button></div>
         <div class="viewer-bar">
-          <button type="button" class="vbtn" data-action="rotate" data-dir="-1" aria-label="Girar para a esquerda">${icon('back')}</button>
-          <div class="viewer-views" role="group" aria-label="Vistas">${views.map(([id, label]) => `<button type="button" class="view-btn" data-action="view" data-view="${id}">${label}</button>`).join('')}</div>
-          <button type="button" class="vbtn" data-action="rotate" data-dir="1" aria-label="Girar para a direita">${icon('next')}</button>
+          <button type="button" class="vbtn" data-action="rotate" data-dir="-1" aria-label="${V('rotateLeft')}">${icon('back')}</button>
+          <div class="viewer-views" role="group" aria-label="${safe(t('painMap.viewsAria'))}">${views.map(([id, label]) => `<button type="button" class="view-btn" data-action="view" data-view="${id}">${safe(label)}</button>`).join('')}</div>
+          <button type="button" class="vbtn" data-action="rotate" data-dir="1" aria-label="${V('rotateRight')}">${icon('next')}</button>
         </div>
       </div>
-      <p class="help viewer-help">Arraste para girar 360° · pinça ou roda do mouse para aproximar · toque num músculo ou na ATM para marcar.</p>
+      <p class="help viewer-help">${V('help')}</p>
     </div>`;
 }
 function likert(kind, items, start, scale) {
   const answers = state.habits[kind];
   const done = items.filter((_, i) => answers[start + i] !== '' && answers[start + i] != null).length;
-  return `${section(kind === 'sleep' ? 'Durante o sono' : 'Durante a vigília (acordado)', `${done} de ${items.length} respondidas`)}
+  return `${section(t(kind === 'sleep' ? 'habits.sleep' : 'habits.awake'), t('common.answeredOf', { done, total: items.length }))}
     <div class="likert" style="--cols:${scale.length}">
-      <div class="likert-head" aria-hidden="true"><span>Atividade</span>${scale.map(s => `<span>${safe(s)}</span>`).join('')}</div>
+      <div class="likert-head" aria-hidden="true"><span>${safe(t('habits.activity'))}</span>${scale.map(s => `<span>${safe(s)}</span>`).join('')}</div>
       ${items.map((text, i) => {
         const n = start + i;
         const path = `habits.${kind}.${n}`;
@@ -314,50 +319,51 @@ function likert(kind, items, start, scale) {
     </div>`;
 }
 function stageHabits() {
-  return `${stageHeader('Hábitos orais parafuncionais', 'Lista OBC: com que frequência cada atividade aconteceu no último mês.')}
-    ${callout('<strong>Uma resposta por item.</strong> Escolha a frequência mais próxima do que a pessoa relata.')}
-    ${likert('sleep', sleepItems, 1, sleepFrequency)}
-    ${likert('awake', awakeItems, 3, awakeFrequency)}
-    <div class="grid">${field('habits.notes', 'Observações sobre os hábitos', { type: 'textarea', span: 12, placeholder: 'Contexto ou comentário opcional…' })}</div>`;
+  return `${stageHeader(t('habits.title'), t('habits.sub'))}
+    ${callout(t('habits.callout'))}
+    ${likert('sleep', obcSleep(), 1, sleepScale())}
+    ${likert('awake', obcAwake(), 3, awakeScale())}
+    <div class="grid">${field('habits.notes', t('habits.notes'), { type: 'textarea', span: 12, placeholder: t('habits.notesPlaceholder') })}</div>`;
 }
 function formatValue(value) {
   if (value == null || value === '') return '—';
-  if (Array.isArray(value)) return value.length ? value.join(', ') : '—';
+  if (Array.isArray(value)) return value.length ? value.map(choiceLabel).join(', ') : '—';
   return String(value);
 }
-const mm = (v) => (v === '' || v == null ? '—' : `${String(v).replace('.', ',')} mm`);
+const mm = (v) => (v === '' || v == null ? '—' : `${formatNumber(v)} ${t('common.mm')}`);
 function summary(title, stageIndex, rows) {
   const done = stageDone(state, stages[stageIndex].id);
-  return `<article class="summary"><header class="summary-head"><h3>${safe(title)}</h3><span class="badge ${done ? 'badge--ok' : 'badge--muted'}">${done ? 'Completo' : 'Incompleto'}</span><button type="button" class="btn btn-ghost btn-sm" data-stage="${stageIndex}" aria-label="Editar ${safe(title)}">${icon('edit')}<span>Editar</span></button></header><dl class="summary-list">${rows.map(([k, v]) => `<div><dt>${safe(k)}</dt><dd>${safe(formatValue(v))}</dd></div>`).join('')}</dl></article>`;
+  return `<article class="summary"><header class="summary-head"><h3>${safe(title)}</h3><span class="badge ${done ? 'badge--ok' : 'badge--muted'}">${safe(t(done ? 'common.complete' : 'common.incomplete'))}</span><button type="button" class="btn btn-ghost btn-sm" data-stage="${stageIndex}" aria-label="${safe(t('review.editAria', { title }))}">${icon('edit')}<span>${safe(t('common.edit'))}</span></button></header><dl class="summary-list">${rows.map(([k, v]) => `<div><dt>${safe(k)}</dt><dd>${safe(formatValue(v))}</dd></div>`).join('')}</dl></article>`;
 }
 function stageReview() {
   const p = getProgress(state);
   const sleepDone = Object.values(state.habits.sleep).filter(Boolean).length;
   const awakeDone = Object.values(state.habits.awake).filter(Boolean).length;
-  const palpCount = Object.values(state.palpation.items).reduce((sum, item) => sum + ['right', 'left'].reduce((s, side) => s + METRICS.filter(([m]) => item[side][m]).length, 0), 0);
-  const pattern = openingPatterns.find(([v]) => v === state.symptoms.openingPattern)?.[1] || '';
+  const palpCount = Object.values(state.palpation.items).reduce((sum, item) => sum + ['right', 'left'].reduce((s, side) => s + metrics().filter(([m]) => item[side][m]).length, 0), 0);
+  const pattern = openingPatternLabel(state.symptoms.openingPattern);
+  const T = (k, p) => t(`review.${k}`, p);
   const pending = stages.slice(0, -1).map((s, i) => [s, i]).filter(([s]) => !stageDone(state, s.id));
-  return `${stageHeader('Revisão', 'Confira a ficha antes de imprimir para o fichário.')}
+  return `${stageHeader(T('title'), T('sub'))}
     <div class="review-top">
-      <div class="ring" style="--p:${p.percent}" role="img" aria-label="${p.percent}% preenchido"><span>${p.percent}%</span></div>
-      <div><p class="review-title">${pending.length ? `${pending.length} etapa(s) incompleta(s)` : 'Todas as etapas preenchidas'}</p><p class="help">${p.answered} de ${p.total} campos respondidos. Etapas incompletas não impedem a impressão.</p>
+      <div class="ring" style="--p:${p.percent}" role="img" aria-label="${safe(T('percentAria', { percent: p.percent }))}"><span>${p.percent}%</span></div>
+      <div><p class="review-title">${safe(pending.length ? T('pending', { count: pending.length }) : T('allDone'))}</p><p class="help">${safe(T('answered', { answered: p.answered, total: p.total }))}</p>
       ${pending.length ? `<div class="chips chips--compact">${pending.map(([s, i]) => `<button type="button" class="chip chip--link" data-stage="${i}">${safe(s.label)} ${icon('next')}</button>`).join('')}</div>` : ''}</div>
     </div>
     <div class="summaries">
-      ${summary('Paciente', 0, [['Nome', state.identity.name], ['Idade', state.identity.age ? `${state.identity.age} anos` : ''], ['Data', brDate(state.identity.date)], ['Profissional', state.identity.professional]])}
-      ${summary('Sintomas', 1, [['Cefaleia — direito', state.symptoms.headache.right], ['Cefaleia — esquerdo', state.symptoms.headache.left], ['Padrão de abertura', pattern]])}
-      ${summary('Movimentos', 2, [['Abertura sem dor', mm(state.movement.painFreeOpening)], ['Abertura máxima', mm(state.movement.maxOpening)], ['Lateralidade D / E', `${mm(state.movement.lateralRight)} / ${mm(state.movement.lateralLeft)}`], ['Protrusão', mm(state.movement.protrusion)]])}
-      ${summary('Palpação', 3, [['Respostas', `${palpCount} de 66`], ['Observações', state.palpation.notes]])}
-      ${summary('Mapa da dor', 4, [['Estruturas com dor', (state.painMap.structures || []).map(structureLabel)], ...(state.painMap.locations.length ? [['Locais no rosto (mapa antigo)', state.painMap.locations.map(id => regions.find(r => r.id === id)?.label || id)]] : []), ['Observações', state.painMap.notes]])}
-      ${summary('Hábitos orais', 5, [['Durante o sono', `${sleepDone} de 2`], ['Durante a vigília', `${awakeDone} de 19`]])}
+      ${summary(t('stages.patient'), 0, [[T('name'), state.identity.name], [T('age'), state.identity.age ? t('common.years', { count: Number(state.identity.age) }) : ''], [T('date'), formatDate(state.identity.date)], [T('professional'), state.identity.professional]])}
+      ${summary(t('stages.symptoms'), 1, [[T('headacheRight'), state.symptoms.headache.right], [T('headacheLeft'), state.symptoms.headache.left], [T('pattern'), pattern]])}
+      ${summary(T('movements'), 2, [[t('movement.painFreeOpening'), mm(state.movement.painFreeOpening)], [t('movement.maxOpening'), mm(state.movement.maxOpening)], [T('lateralRL'), `${mm(state.movement.lateralRight)} / ${mm(state.movement.lateralLeft)}`], [t('movement.protrusion'), mm(state.movement.protrusion)]])}
+      ${summary(t('stages.palpation'), 3, [[T('answers'), t('common.of', { done: palpCount, total: 66 })], [T('notes'), state.palpation.notes]])}
+      ${summary(t('stages.painMap'), 4, [[T('painStructures'), (state.painMap.structures || []).map(structureLabel)], ...(state.painMap.locations.length ? [[T('legacyLocations'), state.painMap.locations.map(id => regions.find(r => r.id === id)?.label || id)]] : []), [T('notes'), state.painMap.notes]])}
+      ${summary(t('stages.habits'), 5, [[T('duringSleep'), t('common.of', { done: sleepDone, total: 2 })], [T('duringAwake'), t('common.of', { done: awakeDone, total: 19 })]])}
     </div>
     <div class="review-actions">
-      <button class="btn btn-primary btn-lg" data-action="print">${icon('print')}<span>Imprimir ficha</span></button>
-      <button class="btn btn-secondary btn-lg" data-action="save">${icon('cloud')}<span>Salvar no Drive</span></button>
-      <button class="btn btn-ghost" data-action="export">${icon('download')}<span>Exportar JSON</span></button>
-      <button class="btn btn-ghost btn-danger-text" data-action="delete">${icon('trash')}<span>Excluir ficha</span></button>
+      <button class="btn btn-primary btn-lg" data-action="print">${icon('print')}<span>${safe(T('print'))}</span></button>
+      <button class="btn btn-secondary btn-lg" data-action="save">${icon('cloud')}<span>${safe(T('saveDrive'))}</span></button>
+      <button class="btn btn-ghost" data-action="export-pdf">${icon('download')}<span>${safe(T('exportPdf'))}</span></button>
+      <button class="btn btn-ghost btn-danger-text" data-action="delete">${icon('trash')}<span>${safe(T('delete'))}</span></button>
     </div>
-    <p class="fineprint">O Form ATM organiza o registro da avaliação; não faz diagnóstico nem substitui o julgamento profissional. Excluir envia a ficha para a lixeira do Google Drive, onde ela pode ser recuperada por 30 dias.</p>`;
+    <p class="fineprint">${safe(T('fineprint'))}</p>`;
 }
 const stageViews = [stagePatient, stageSymptoms, stageMovement, stagePalpation, stagePainMap, stageHabits, stageReview];
 
@@ -366,9 +372,7 @@ function initials(name) {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] || 'F') + (parts.length > 1 ? parts.at(-1)[0] : '')).toUpperCase();
 }
-function brDate(iso) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.split('-').reverse().join('/') : (iso || '—');
-}
+const brDate = (iso) => formatDate(iso);
 function avatar(person, cls = '') {
   return person?.picture
     ? `<img class="avatar ${cls}" src="${safe(person.picture)}" alt="" referrerpolicy="no-referrer">`
@@ -380,47 +384,49 @@ function syncPill() {
 }
 function navItems() {
   return [
-    { action: 'focus-assessment', icon: 'clipboard', label: 'Ficha atual', active: view === 'form' },
-    { action: 'show-list', icon: 'users', label: 'Pacientes', active: view === 'list' },
-    { action: 'new-form', icon: 'plus', label: 'Nova ficha', active: false },
+    { action: 'focus-assessment', icon: 'clipboard', label: t('nav.currentForm'), active: view === 'form' },
+    { action: 'show-list', icon: 'users', label: t('nav.patients'), active: view === 'list' },
+    { action: 'new-form', icon: 'plus', label: t('nav.newForm'), active: false },
   ];
 }
 function sidebar() {
-  return `<aside class="sidebar" aria-label="Menu">
-    <div class="sidebar-brand">${brandMark()}<div class="brand-text"><span class="brand-name">${APP_NAME}</span><span class="brand-sub">saúde orofacial</span></div></div>
-    <nav class="sidenav" aria-label="Navegação principal">${navItems().map(n => `<button type="button" class="sidenav-item${n.active ? ' is-active' : ''}" data-action="${n.action}" ${n.active ? 'aria-current="page"' : ''} title="${n.label}">${icon(n.icon)}<span class="sidenav-label">${n.label}</span></button>`).join('')}</nav>
+  return `<aside class="sidebar" aria-label="${safe(t('nav.menu'))}">
+    <div class="sidebar-brand">${brandMark()}<div class="brand-text"><span class="brand-name">${APP_NAME}</span><span class="brand-sub">${safe(t('brand.sub'))}</span></div></div>
+    <nav class="sidenav" aria-label="${safe(t('nav.main'))}">${navItems().map(n => `<button type="button" class="sidenav-item${n.active ? ' is-active' : ''}" data-action="${n.action}" ${n.active ? 'aria-current="page"' : ''} title="${safe(n.label)}">${icon(n.icon)}<span class="sidenav-label">${safe(n.label)}</span></button>`).join('')}</nav>
     <div class="sidebar-spacer"></div>
-    <div class="drive-card">${icon('drive')}<div><strong>Google Drive</strong><span>Fichas na pasta “Form ATM”. O app só acessa os arquivos que ele criou.</span></div></div>
-    <button type="button" class="account" data-action="account" title="Conta">${avatar(user)}<span class="account-text"><span class="account-name">${safe(user?.name || 'Conta Google')}</span><span class="account-email">${safe(user?.email || '')}</span></span>${icon('chevronDown', 'account-chevron')}</button>
+    <div class="drive-card">${icon('drive')}<div><strong>Google Drive</strong><span>${safe(t('nav.driveCardText'))}</span></div></div>
+    <button type="button" class="account" data-action="account" title="${safe(t('nav.account'))}">${avatar(user)}<span class="account-text"><span class="account-name">${safe(user?.name || t('nav.googleAccount'))}</span><span class="account-email">${safe(user?.email || '')}</span></span>${icon('chevronDown', 'account-chevron')}</button>
   </aside>`;
 }
 function appbar(title) {
-  return `<header class="appbar">${brandMark('brand-mark--sm')}<span class="appbar-title">${safe(title)}</span>${view === 'form' ? syncPill() : ''}<button type="button" class="appbar-account" data-action="account" aria-label="Conta e sair">${avatar(user, 'avatar--sm')}</button></header>`;
+  return `<header class="appbar">${brandMark('brand-mark--sm')}<span class="appbar-title">${safe(title)}</span>${view === 'form' ? syncPill() : ''}<button type="button" class="appbar-account" data-action="account" aria-label="${safe(t('nav.accountAria'))}">${avatar(user, 'avatar--sm')}</button></header>`;
 }
 function tabbar() {
-  return `<nav class="tabbar" aria-label="Navegação principal">${navItems().map(n => `<button type="button" class="tab${n.active ? ' is-active' : ''}" data-action="${n.action}" ${n.active ? 'aria-current="page"' : ''}>${icon(n.icon)}<span>${n.label}</span></button>`).join('')}<button type="button" class="tab" data-action="account">${icon('user')}<span>Conta</span></button></nav>`;
+  return `<nav class="tabbar" aria-label="${safe(t('nav.main'))}">${navItems().map(n => `<button type="button" class="tab${n.active ? ' is-active' : ''}" data-action="${n.action}" ${n.active ? 'aria-current="page"' : ''}>${icon(n.icon)}<span>${safe(n.label)}</span></button>`).join('')}<button type="button" class="tab" data-action="account">${icon('user')}<span>${safe(t('nav.account'))}</span></button></nav>`;
 }
 
 function renderLogin() {
   const last = auth.lastUser();
+  const L = (k, p) => t(`login.${k}`, p);
   app.innerHTML = `<div class="login">
     <section class="login-hero" aria-hidden="true">
       <div class="login-hero-brand">${brandMark('brand-mark--lg')}<span>${APP_NAME}</span></div>
-      <p class="login-hero-title">A ficha de avaliação da ATM, organizada do primeiro contato ao fichário.</p>
-      <ul class="login-steps"><li><span>1</span>Preencha por etapas, no tablet, celular ou computador</li><li><span>2</span>Salvo automaticamente no seu Google Drive</li><li><span>3</span>Imprima em A4 com campos de assinatura</li></ul>
+      <p class="login-hero-title">${safe(L('heroTitle'))}</p>
+      <ul class="login-steps"><li><span>1</span>${safe(L('step1'))}</li><li><span>2</span>${safe(L('step2'))}</li><li><span>3</span>${safe(L('step3'))}</li></ul>
     </section>
     <main class="login-main" id="main">
       <div class="login-card">
-        <div class="login-brand">${brandMark()}<div class="brand-text"><span class="brand-name">${APP_NAME}</span><span class="brand-sub">saúde orofacial</span></div></div>
-        <h1>${last ? `Bem-vinda de volta${last.name ? `, ${safe(last.name.split(' ')[0])}` : ''}` : 'Entrar no Form ATM'}</h1>
-        <p class="lede">Use sua conta Google. As fichas ficam no seu Google Drive.</p>
-        <button class="btn btn-google btn-lg btn-block" data-action="sign-in" ${busy ? 'disabled aria-busy="true"' : ''}>${busy ? '<span class="spinner" aria-hidden="true"></span>' : googleLogo()}<span>${busy ? safe(busy) : last ? `Continuar como ${safe(last.email || last.name)}` : 'Entrar com Google'}</span></button>
-        ${last ? '<button class="btn btn-ghost btn-block" data-action="switch-account">Usar outra conta</button>' : ''}
+        <div class="login-top">${languageButton('login-lang')}</div>
+        <div class="login-brand">${brandMark()}<div class="brand-text"><span class="brand-name">${APP_NAME}</span><span class="brand-sub">${safe(t('brand.sub'))}</span></div></div>
+        <h1>${last ? (last.name ? safe(L('welcomeBackName', { name: last.name.split(' ')[0] })) : safe(L('welcomeBack'))) : safe(L('title'))}</h1>
+        <p class="lede">${safe(L('lede'))}</p>
+        <button class="btn btn-google btn-lg btn-block" data-action="sign-in" ${busy ? 'disabled aria-busy="true"' : ''}>${busy ? '<span class="spinner" aria-hidden="true"></span>' : googleLogo()}<span>${busy ? safe(busy) : last ? safe(L('continueAs', { who: last.email || last.name })) : safe(L('signIn'))}</span></button>
+        ${last ? `<button class="btn btn-ghost btn-block" data-action="switch-account">${safe(L('switchAccount'))}</button>` : ''}
         <ul class="assurances">
-          <li>${icon('lock')}<span><strong>Seus dados ficam só no seu Drive.</strong> O app não tem servidor e não guarda cópias.</span></li>
-          <li>${icon('drive')}<span>Acesso apenas aos arquivos que o próprio app cria — o resto do seu Drive não é visto.</span></li>
+          <li>${icon('lock')}<span>${L('assureData')}</span></li>
+          <li>${icon('drive')}<span>${safe(L('assureScope'))}</span></li>
         </ul>
-        <p class="login-legal"><a href="./privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>
+        <p class="login-legal"><a href="./privacidade.html" target="_blank" rel="noopener">${safe(L('privacy'))}</a></p>
       </div>
     </main>
   </div><div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>`;
@@ -429,19 +435,20 @@ function renderLogin() {
 function renderProfile() {
   const first = profileFirstTime;
   const suggestion = profile?.professional || user?.name || '';
+  const P = (k) => t(`profile.${k}`);
   app.innerHTML = `<div class="login login--single">
     <main class="login-main" id="main">
       <form class="login-card" id="profile-form" novalidate>
-        <div class="login-brand">${brandMark()}<div class="brand-text"><span class="brand-name">${APP_NAME}</span><span class="brand-sub">saúde orofacial</span></div></div>
-        <h1>${first ? 'Como seu nome deve aparecer nas fichas?' : 'Nome nas fichas'}</h1>
-        <p class="lede">Ele preenche automaticamente o campo <strong>Profissional responsável</strong> em todas as fichas novas.</p>
-        <div class="field"><label class="label" for="profile-name">Nome completo<span class="req" aria-hidden="true">*</span></label>
-          <input class="input" id="profile-name" name="professional" type="text" autocomplete="name" autocapitalize="words" value="${safe(suggestion)}" placeholder="Ex.: Dra. Ana Paula Souza" aria-required="true" aria-describedby="profile-help">
-          <p class="help" id="profile-help">Use o nome como deve sair na impressão, com título se quiser (ex.: Dra., Ft.).</p>
-          <p class="field-error" id="profile-error" role="alert" hidden>Digite seu nome completo.</p></div>
-        <button class="btn btn-primary btn-lg btn-block" type="submit" ${busy ? 'disabled aria-busy="true"' : ''}>${busy ? '<span class="spinner" aria-hidden="true"></span>' : ''}<span>${busy ? safe(busy) : first ? 'Salvar e continuar' : 'Salvar'}</span></button>
-        ${first ? '' : '<button class="btn btn-ghost btn-block" type="button" data-action="profile-cancel">Cancelar</button>'}
-        <p class="help profile-note">${icon('drive')}<span>Salvo no seu Google Drive, junto das fichas. Você pode mudar depois em <strong>Conta</strong>.</span></p>
+        <div class="login-brand">${brandMark()}<div class="brand-text"><span class="brand-name">${APP_NAME}</span><span class="brand-sub">${safe(t('brand.sub'))}</span></div></div>
+        <h1>${safe(P(first ? 'titleFirst' : 'title'))}</h1>
+        <p class="lede">${P('lede')}</p>
+        <div class="field"><label class="label" for="profile-name">${safe(P('fullName'))}<span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="profile-name" name="professional" type="text" autocomplete="name" autocapitalize="words" value="${safe(suggestion)}" placeholder="${safe(P('placeholder'))}" aria-required="true" aria-describedby="profile-help">
+          <p class="help" id="profile-help">${safe(P('help'))}</p>
+          <p class="field-error" id="profile-error" role="alert" hidden>${safe(P('error'))}</p></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit" ${busy ? 'disabled aria-busy="true"' : ''}>${busy ? '<span class="spinner" aria-hidden="true"></span>' : ''}<span>${busy ? safe(busy) : safe(P(first ? 'saveContinue' : 'save'))}</span></button>
+        ${first ? '' : `<button class="btn btn-ghost btn-block" type="button" data-action="profile-cancel">${safe(t('common.cancel'))}</button>`}
+        <p class="help profile-note">${icon('drive')}<span>${P('note')}</span></p>
       </form>
     </main>
   </div><div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>`;
@@ -459,14 +466,14 @@ async function saveProfileFromForm(form) {
   localStorage.setItem(profileKey(), JSON.stringify(profile));
   // A ficha aberta ainda sem profissional (ou com o nome antigo) passa a usar o novo nome.
   if (!state.identity.professional || state.identity.professional === previous) { state.identity.professional = name; writeDraft(); }
-  busy = 'Salvando…'; renderProfile();
+  busy = t('common.saving'); renderProfile();
   try { await drive.saveProfile(profile); }
   catch (e) { console.warn('Perfil salvo só neste aparelho por enquanto', e); profilePending = true; }
   busy = '';
   const first = profileFirstTime;
   profileFirstTime = false;
   showList();
-  showToast(first ? `Pronto, ${name.split(' ')[0]}! Seu nome já entra nas fichas novas.` : 'Nome atualizado');
+  showToast(first ? t('toast.profileFirst', { name: name.split(' ')[0] }) : t('toast.profileUpdated'));
 }
 
 function listSkeleton() {
@@ -477,41 +484,43 @@ function renderList() {
   const items = (forms || []).filter(f => !term || f.name.toLowerCase().includes(term));
   const draft = loadDraft();
   const unsynced = draft && !draft.meta.driveFileId && String(draft.identity.name).trim();
+  const L = (k, p) => t(`list.${k}`, p);
   let body;
   if (forms === null && !listError) body = listSkeleton();
-  else if (listError) body = `<div class="empty">${icon('cloudOff', 'empty-icon')}<p class="empty-title">Não foi possível carregar as fichas</p><p class="help">${safe(listError)}</p><button class="btn btn-secondary" data-action="refresh-list">${icon('refresh')}<span>Tentar de novo</span></button></div>`;
+  else if (listError) body = `<div class="empty">${icon('cloudOff', 'empty-icon')}<p class="empty-title">${safe(L('loadError'))}</p><p class="help">${safe(listError)}</p><button class="btn btn-secondary" data-action="refresh-list">${icon('refresh')}<span>${safe(L('retry'))}</span></button></div>`;
   else if (!items.length) body = term
-    ? `<div class="empty">${icon('search', 'empty-icon')}<p class="empty-title">Nenhum paciente encontrado</p><p class="help">Nenhuma ficha corresponde a “${safe(listQuery)}”.</p></div>`
-    : `<div class="empty">${icon('clipboard', 'empty-icon')}<p class="empty-title">Nenhuma ficha ainda</p><p class="help">Comece uma avaliação — ela é salva automaticamente no seu Google Drive.</p><button class="btn btn-primary" data-action="new-form">${icon('plus')}<span>Nova ficha</span></button></div>`;
-  else body = `<div class="rows-head" aria-hidden="true"><span>Paciente</span><span>Avaliação</span><span>Última alteração</span><span></span></div>${items.map(f => {
-    const modified = new Date(f.modifiedTime).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-    return `<article class="row"><button type="button" class="row-main" data-action="open-form" data-file="${safe(f.fileId)}">${avatar({ name: f.name })}<span class="row-text"><span class="row-name">${safe(f.name)}</span><span class="row-meta">Avaliação ${safe(brDate(f.date))} · alterada ${safe(modified)}</span></span></button><span class="row-col">${safe(brDate(f.date))}</span><span class="row-col">${safe(modified)}</span><span class="row-actions"><button type="button" class="btn btn-icon btn-ghost" data-action="print-form" data-file="${safe(f.fileId)}" aria-label="Imprimir ficha de ${safe(f.name)}" title="Imprimir">${icon('print')}</button><button type="button" class="btn btn-icon btn-ghost row-open" data-action="open-form" data-file="${safe(f.fileId)}" aria-label="Abrir ficha de ${safe(f.name)}" title="Abrir">${icon('next')}</button></span></article>`;
+    ? `<div class="empty">${icon('search', 'empty-icon')}<p class="empty-title">${safe(L('noResults'))}</p><p class="help">${safe(L('noResultsHelp', { query: listQuery }))}</p></div>`
+    : `<div class="empty">${icon('clipboard', 'empty-icon')}<p class="empty-title">${safe(L('empty'))}</p><p class="help">${safe(L('emptyHelp'))}</p><button class="btn btn-primary" data-action="new-form">${icon('plus')}<span>${safe(t('nav.newForm'))}</span></button></div>`;
+  else body = `<div class="rows-head" aria-hidden="true"><span>${safe(L('colPatient'))}</span><span>${safe(L('colEvaluation'))}</span><span>${safe(L('colModified'))}</span><span></span></div>${items.map(f => {
+    const modified = formatDateTime(f.modifiedTime);
+    return `<article class="row"><button type="button" class="row-main" data-action="open-form" data-file="${safe(f.fileId)}">${avatar({ name: f.name })}<span class="row-text"><span class="row-name">${safe(f.name)}</span><span class="row-meta">${safe(L('rowMeta', { date: brDate(f.date), modified }))}</span></span></button><span class="row-col">${safe(brDate(f.date))}</span><span class="row-col">${safe(modified)}</span><span class="row-actions"><button type="button" class="btn btn-icon btn-ghost" data-action="print-form" data-file="${safe(f.fileId)}" aria-label="${safe(L('printAria', { name: f.name }))}" title="${safe(L('print'))}">${icon('print')}</button><button type="button" class="btn btn-icon btn-ghost row-open" data-action="open-form" data-file="${safe(f.fileId)}" aria-label="${safe(L('openAria', { name: f.name }))}" title="${safe(L('open'))}">${icon('next')}</button></span></article>`;
   }).join('')}`;
-  const count = forms ? `${forms.length} ${forms.length === 1 ? 'ficha' : 'fichas'} no Google Drive` : 'Carregando…';
+  const count = forms ? L('count', { count: forms.length }) : t('common.loading');
   return `<div class="page">
     <header class="page-header">
-      <div><p class="eyebrow">${icon('drive')}Pasta “Form ATM”</p><h1 class="page-title">Pacientes</h1><p class="lede">${count}</p></div>
-      <div class="page-actions"><button class="btn btn-primary" data-action="new-form">${icon('plus')}<span>Nova ficha</span></button></div>
+      <div><p class="eyebrow">${icon('drive')}${safe(L('folder'))}</p><h1 class="page-title">${safe(L('title'))}</h1><p class="lede">${safe(count)}</p></div>
+      <div class="page-actions"><button class="btn btn-primary" data-action="new-form">${icon('plus')}<span>${safe(t('nav.newForm'))}</span></button></div>
     </header>
-    ${unsynced ? callout(`<strong>A ficha de ${safe(draft.identity.name)} ainda não foi para o Drive.</strong> <button class="link" data-action="focus-assessment">Abrir e salvar</button>`, 'warn') : ''}
+    ${unsynced ? callout(`${L('unsynced', { name: safe(draft.identity.name) })} <button class="link" data-action="focus-assessment">${safe(L('openAndSave'))}</button>`, 'warn') : ''}
     <div class="toolbar">
-      <label class="search">${icon('search')}<span class="sr-only">Buscar paciente</span><input class="input" id="list-search" type="search" placeholder="Buscar paciente pelo nome" value="${safe(listQuery)}" autocomplete="off" enterkeyhint="search"></label>
-      <button class="btn btn-secondary btn-icon-text" data-action="refresh-list" title="Atualizar lista">${icon('refresh')}<span>Atualizar</span></button>
+      <label class="search">${icon('search')}<span class="sr-only">${safe(L('searchLabel'))}</span><input class="input" id="list-search" type="search" placeholder="${safe(L('searchPlaceholder'))}" value="${safe(listQuery)}" autocomplete="off" enterkeyhint="search"></label>
+      <button class="btn btn-secondary btn-icon-text" data-action="refresh-list" title="${safe(L('refreshTitle'))}">${icon('refresh')}<span>${safe(L('refresh'))}</span></button>
     </div>
-    <section class="rows" aria-label="Fichas" aria-busy="${forms === null && !listError}">${body}</section>
+    <section class="rows" aria-label="${safe(L('rowsAria'))}" aria-busy="${forms === null && !listError}">${body}</section>
   </div>`;
 }
 
 function stepNav(progress) {
-  return `<nav class="steps" aria-label="Etapas da avaliação">
-    <div class="steps-progress"><span class="steps-progress-label">Preenchimento</span><strong id="progress-percent">${progress.percent}%</strong><span class="bar"><span class="bar-fill" id="progress-fill" style="width:${progress.percent}%"></span></span></div>
+  const stepOf = t('stages.stepOf', { n: currentStage + 1, total: stages.length });
+  return `<nav class="steps" aria-label="${safe(t('form.stepsAria'))}">
+    <div class="steps-progress"><span class="steps-progress-label">${safe(t('form.progress'))}</span><strong id="progress-percent">${progress.percent}%</strong><span class="bar"><span class="bar-fill" id="progress-fill" style="width:${progress.percent}%"></span></span></div>
     <ol class="steps-list">${stages.map((stage, index) => {
       const active = currentStage === index;
       const done = stageDone(state, stage.id);
       return `<li><button type="button" class="step${active ? ' is-active' : ''}${done ? ' is-done' : ''}" data-stage="${index}" ${active ? 'aria-current="step"' : ''}><span class="step-num">${done ? icon('check') : index + 1}</span><span class="step-label">${safe(stage.label)}</span></button></li>`;
     }).join('')}</ol>
-    <button type="button" class="steps-compact" data-action="steps-sheet" aria-label="Etapa ${currentStage + 1} de ${stages.length}: ${safe(stages[currentStage].label)}. Ver todas as etapas">
-      <span class="steps-compact-text"><span class="steps-compact-kicker">Etapa ${currentStage + 1} de ${stages.length}</span><strong>${safe(stages[currentStage].label)}</strong></span>
+    <button type="button" class="steps-compact" data-action="steps-sheet" aria-label="${safe(t('form.stepsCompactAria', { n: currentStage + 1, total: stages.length, name: stages[currentStage].label }))}">
+      <span class="steps-compact-text"><span class="steps-compact-kicker">${safe(stepOf)}</span><strong>${safe(stages[currentStage].label)}</strong></span>
       <span class="segments" aria-hidden="true">${stages.map((s, i) => `<span class="seg${i === currentStage ? ' is-active' : ''}${stageDone(state, s.id) ? ' is-done' : ''}"></span>`).join('')}</span>
       ${icon('chevronDown')}
     </button>
@@ -520,21 +529,21 @@ function stepNav(progress) {
 function stageActions() {
   const last = currentStage === stages.length - 1;
   return `<div class="stage-actions">
-    <button type="button" class="btn btn-secondary" data-action="previous" ${currentStage === 0 ? 'disabled' : ''}>${icon('back')}<span>Anterior</span></button>
+    <button type="button" class="btn btn-secondary" data-action="previous" ${currentStage === 0 ? 'disabled' : ''}>${icon('back')}<span>${safe(t('form.previous'))}</span></button>
     <span class="stage-actions-hint">${currentStage + 1} / ${stages.length}</span>
     ${last
-      ? `<button type="button" class="btn btn-primary" data-action="print">${icon('print')}<span>Imprimir ficha</span></button>`
-      : `<button type="button" class="btn btn-primary" data-action="next"><span>${currentStage === stages.length - 2 ? 'Revisar' : 'Continuar'}</span>${icon('next')}</button>`}
+      ? `<button type="button" class="btn btn-primary" data-action="print">${icon('print')}<span>${safe(t('form.printForm'))}</span></button>`
+      : `<button type="button" class="btn btn-primary" data-action="next"><span>${safe(t(currentStage === stages.length - 2 ? 'form.toReview' : 'form.next'))}</span>${icon('next')}</button>`}
   </div>`;
 }
 function renderForm() {
   const progress = getProgress(state);
-  const meta = [state.identity.age ? `${safe(state.identity.age)} anos` : '', state.identity.date ? `Avaliação ${safe(brDate(state.identity.date))}` : ''].filter(Boolean);
+  const meta = [state.identity.age ? safe(t('common.years', { count: Number(state.identity.age) })) : '', state.identity.date ? safe(t('form.evaluationOn', { date: brDate(state.identity.date) })) : ''].filter(Boolean);
   return `<div class="page page--form">
     <header class="form-header">
-      <div class="form-heading"><p class="eyebrow">Ficha clínica · ATM e hábitos orais</p><h1 class="page-title" id="form-title" data-bind="name">${safe(state.identity.name || 'Nova avaliação')}</h1>
+      <div class="form-heading"><p class="eyebrow">${safe(t('form.eyebrow'))}</p><h1 class="page-title" id="form-title" data-bind="name">${safe(state.identity.name || t('form.newAssessment'))}</h1>
         <div class="form-meta">${meta.map(m => `<span class="meta">${m}</span>`).join('')}${syncPill()}</div></div>
-      <div class="page-actions"><button class="btn btn-secondary" data-action="save">${icon('cloud')}<span>Salvar</span></button><button class="btn btn-primary" data-action="print">${icon('print')}<span>Imprimir</span></button></div>
+      <div class="page-actions"><button class="btn btn-secondary" data-action="save">${icon('cloud')}<span>${safe(t('form.save'))}</span></button><button class="btn btn-primary" data-action="print">${icon('print')}<span>${safe(t('form.print'))}</span></button></div>
     </header>
     <div class="form-layout">
       ${stepNav(progress)}
@@ -554,7 +563,7 @@ function toggleStructure(key) {
 function shortLabel(key) {
   const [group, side] = key.split('_');
   const label = (STRUCTURES_3D.find((x) => x.group === group)?.label || group).split(' (')[0];
-  return `${label} ${side === 'r' ? 'D' : 'E'}`;
+  return `${label} ${t(side === 'r' ? 'common.rightShort' : 'common.leftShort')}`;
 }
 function pinMarkup(key, pos) {
   return `<span class="atlas-pin" style="left:${(pos.x * 100).toFixed(2)}%;top:${(pos.y * 100).toFixed(2)}%">${safe(shortLabel(key))}</span>`;
@@ -581,7 +590,7 @@ async function mountAtlasIfNeeded() {
     if (!key) return;
     atlasHover = null;
     toggleStructure(key);
-    showToast(`${structureLabel(key)}: ${state.painMap.structures.includes(key) ? 'marcado' : 'desmarcado'}`);
+    showToast(t(state.painMap.structures.includes(key) ? 'toast.marked' : 'toast.unmarked', { name: structureLabel(key) }));
   });
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -613,7 +622,7 @@ async function mountViewerIfNeeded() {
   try {
     const mod = await import('./anatomy/viewer.js');
     viewer = mod.getViewer({
-      onToggle: (key) => { toggleStructure(key); showToast(`${structureLabel(key)}: ${state.painMap.structures.includes(key) ? 'marcado' : 'desmarcado'}`); },
+      onToggle: (key) => { toggleStructure(key); showToast(t(state.painMap.structures.includes(key) ? 'toast.marked' : 'toast.unmarked', { name: structureLabel(key) })); },
       onHover: (label, e) => {
         const tip = document.querySelector('#viewer-tip');
         if (!tip) return;
@@ -631,7 +640,7 @@ async function mountViewerIfNeeded() {
   } catch (error) {
     console.error(error);
     const loading = document.querySelector('#viewer-loading');
-    if (loading) loading.innerHTML = `${icon('alert')}<span>Não foi possível abrir o 3D neste aparelho. Use a lista de estruturas abaixo ou o mapa 2D.</span>`;
+    if (loading) loading.innerHTML = `${icon('alert')}<span>${safe(t('painMap.viewer.error'))}</span>`;
   }
 }
 
@@ -645,12 +654,12 @@ function focusKey(el) {
   return null;
 }
 function render() {
-  if (view === 'boot') { app.innerHTML = `<div class="boot">${brandMark('brand-mark--lg')}<span class="spinner" aria-label="Carregando"></span></div>`; return; }
+  if (view === 'boot') { app.innerHTML = `<div class="boot">${brandMark('brand-mark--lg')}<span class="spinner" aria-label="${safe(t('common.loading'))}"></span></div>`; return; }
   if (view === 'login') { renderLogin(); return; }
   if (view === 'profile') { renderProfile(); return; }
   const key = focusKey(document.activeElement);
-  const title = view === 'list' ? 'Pacientes' : (state.identity.name || 'Nova avaliação');
-  app.innerHTML = `<a class="skip-link" href="#main">Pular para o conteúdo</a><div class="shell">${sidebar()}${appbar(title)}<main class="main" id="main">${view === 'list' ? renderList() : renderForm()}</main>${tabbar()}</div><div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>`;
+  const title = view === 'list' ? t('list.title') : (state.identity.name || t('form.newAssessment'));
+  app.innerHTML = `<a class="skip-link" href="#main">${safe(t('nav.skip'))}</a><div class="shell">${sidebar()}${appbar(title)}<main class="main" id="main">${view === 'list' ? renderList() : renderForm()}</main>${tabbar()}</div><div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>`;
   mountViewerIfNeeded();
   mountAtlasIfNeeded();
   if (key) {
@@ -703,44 +712,74 @@ function toggleChoice(path, mode, value) {
 }
 function fillNo(groupKey) {
   for (const item of palpationGroups[groupKey] || []) {
-    for (const side of ['right', 'left']) for (const [metric] of METRICS) {
+    for (const side of ['right', 'left']) for (const [metric] of metrics()) {
       if (!state.palpation.items[item.id][side][metric]) state.palpation.items[item.id][side][metric] = 'N';
     }
   }
   persist(); render();
-  showToast('Respostas em branco marcadas como “Não”');
-}
-function exportData() {
-  const payload = { application: APP_NAME, formatVersion: 1, exportedAt: new Date().toISOString(), assessment: state };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob); const a = document.createElement('a');
-  const base = (state.identity.name || 'avaliacao-atm').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'avaliacao-atm';
-  a.href = url; a.download = `${base}-form-atm.json`; document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-  showToast('Arquivo JSON exportado para este dispositivo');
+  showToast(t('toast.filledNo'));
 }
 function openAccount() {
+  const A = (k) => t(`account.${k}`);
+  const lang = languageInfo();
   sheet({
-    title: 'Conta',
-    content: `<div class="account-sheet">${avatar(user, 'avatar--lg')}<div><p class="account-name">${safe(user?.name || 'Conta Google')}</p><p class="help">${safe(user?.email || '')}</p></div></div>
-      <div class="account-pro"><div><p class="label">Nome nas fichas</p><p class="account-pro-name">${safe(profile?.professional || '—')}</p></div><button class="btn btn-secondary btn-sm" data-sheet-action="edit-profile">${icon('edit')}<span>Alterar</span></button></div>
-      ${callout('As fichas ficam na pasta <strong>“Form ATM”</strong> do seu Google Drive. Para ver os arquivos, abra o Drive e procure por essa pasta.', 'drive')}
-      <button class="btn btn-secondary btn-block" data-sheet-action="sign-out">${icon('logout')}<span>Sair da conta</span></button>`,
-    onAction: (action) => { if (action === 'sign-out') signOut(); if (action === 'edit-profile') { profileFirstTime = false; view = 'profile'; render(); } },
+    title: A('title'),
+    content: `<div class="account-sheet">${avatar(user, 'avatar--lg')}<div><p class="account-name">${safe(user?.name || t('nav.googleAccount'))}</p><p class="help">${safe(user?.email || '')}</p></div></div>
+      <div class="account-pro"><div><p class="label">${safe(A('namesOnForms'))}</p><p class="account-pro-name">${safe(profile?.professional || '—')}</p></div><button class="btn btn-secondary btn-sm" data-sheet-action="edit-profile">${icon('edit')}<span>${safe(A('change'))}</span></button></div>
+      <div class="account-pro"><div><p class="label">${safe(A('language'))}</p><p class="account-pro-name" lang="${lang.code}">${safe(lang.name)}</p></div><button class="btn btn-secondary btn-sm" data-sheet-action="language" aria-label="${safe(`${A('language')}: ${lang.name}. ${A('change')}`)}">${icon('globe')}<span>${safe(A('change'))}</span></button></div>
+      ${callout(A('driveCallout'), 'drive')}
+      <button class="btn btn-secondary btn-block" data-sheet-action="sign-out">${icon('logout')}<span>${safe(A('signOut'))}</span></button>`,
+    onAction: (action) => {
+      if (action === 'sign-out') signOut();
+      if (action === 'edit-profile') { profileFirstTime = false; view = 'profile'; render(); }
+      if (action === 'language') openLanguageSheet();
+    },
   });
+}
+/** Botão compacto de idioma (tela de login): mostra o código e abre a lista. */
+function languageButton(cls = '') {
+  const lang = languageInfo();
+  return `<button type="button" class="lang-btn ${cls}" data-action="language" aria-label="${safe(`${t('account.language')}: ${lang.name}`)}">${icon('globe')}<span lang="${lang.code}">${safe(lang.name)}</span>${icon('chevronDown')}</button>`;
+}
+/** Lista de idiomas com busca. Cada idioma aparece no próprio nome ("Deutsch", "日本語"). */
+function openLanguageSheet() {
+  const A = (k) => t(`account.${k}`);
+  const now = getLanguage();
+  const items = availableLanguages();
+  const d = sheet({
+    title: A('languageTitle'),
+    content: `<p class="help lang-help">${safe(A('languageHelp'))}</p>
+      ${items.length > 8 ? `<label class="search lang-search">${icon('search')}<span class="sr-only">${safe(A('languageSearch'))}</span><input class="input" type="search" placeholder="${safe(A('languageSearch'))}" autocomplete="off" data-lang-filter></label>` : ''}
+      <ul class="lang-list" role="listbox" aria-label="${safe(A('languageTitle'))}">${items.map((l) => `<li><button type="button" role="option" class="lang-option${l.code === now ? ' is-on' : ''}" aria-selected="${l.code === now}" data-sheet-action="pick-language" data-code="${l.code}" data-search="${safe(`${l.name} ${l.english} ${l.code}`.toLowerCase())}"><span class="lang-name" lang="${l.code}">${safe(l.name)}</span><span class="lang-en">${safe(l.english)}</span>${l.code === now ? icon('check') : ''}</button></li>`).join('')}</ul>
+      <p class="help lang-empty" hidden>${safe(A('languageNone'))}</p>`,
+    onAction: async (action, data) => {
+      if (action !== 'pick-language' || data.code === now) return;
+      const code = await setLanguage(data.code);
+      showToast(t('toast.languageChanged', { name: languageInfo(code).name }));
+    },
+  });
+  const filter = d.querySelector('[data-lang-filter]');
+  filter?.addEventListener('input', () => {
+    const q = filter.value.trim().toLowerCase();
+    let shown = 0;
+    d.querySelectorAll('.lang-option').forEach((b) => { const ok = !q || b.dataset.search.includes(q); b.parentElement.hidden = !ok; if (ok) shown++; });
+    d.querySelector('.lang-empty').hidden = shown > 0;
+  });
+  (d.querySelector('.lang-option.is-on') || d.querySelector('.lang-option'))?.focus();
 }
 function openStepsSheet() {
   sheet({
-    title: 'Etapas da avaliação',
+    title: t('form.stepsSheet'),
     content: `<ol class="sheet-steps">${stages.map((stage, index) => {
       const done = stageDone(state, stage.id);
-      return `<li><button type="button" class="step${index === currentStage ? ' is-active' : ''}${done ? ' is-done' : ''}" data-sheet-action="goto" data-index="${index}"><span class="step-num">${done ? icon('check') : index + 1}</span><span class="step-label">${safe(stage.label)}</span><span class="step-state">${done ? 'Completo' : index === currentStage ? 'Atual' : ''}</span></button></li>`;
+      return `<li><button type="button" class="step${index === currentStage ? ' is-active' : ''}${done ? ' is-done' : ''}" data-sheet-action="goto" data-index="${index}"><span class="step-num">${done ? icon('check') : index + 1}</span><span class="step-label">${safe(stage.label)}</span><span class="step-state">${safe(done ? t('common.complete') : index === currentStage ? t('common.current') : '')}</span></button></li>`;
     }).join('')}</ol>`,
     onAction: (action, data) => { if (action === 'goto') goTo(Number(data.index)); },
   });
 }
 
 // ---- fluxo de sessão e fichas
-async function printWithImages(target) {
+async function painMapImages(target) {
   let images = null;
   const marked = target.painMap.structures || [];
   if (marked.length) {
@@ -753,7 +792,29 @@ async function printWithImages(target) {
       images = await flat.printImages(marked, ids);
     } catch (error) { console.warn('Sem ilustrações na impressão', error); }
   }
-  await printForm(target, { images });
+  return images;
+}
+async function printWithImages(target) {
+  await printForm(target, { images: await painMapImages(target) });
+}
+let exportingPdf = false;
+async function exportPdfFile() {
+  if (exportingPdf) return;
+  exportingPdf = true;
+  const button = document.querySelector('[data-action="export-pdf"]');
+  button?.setAttribute('aria-busy', 'true'); if (button) button.disabled = true;
+  showToast(t('toast.generatingPdf'));
+  try {
+    const { exportPdf } = await import('./pdf.js');
+    const done = await exportPdf(state, { images: await painMapImages(state) });
+    if (done) showToast(t('toast.pdfDone'));
+  } catch (error) {
+    console.error(error);
+    showToast(t('toast.pdfError'), 'error');
+  } finally {
+    exportingPdf = false;
+    button?.removeAttribute('aria-busy'); if (button) button.disabled = false;
+  }
 }
 async function loadList() {
   listError = '';
@@ -772,7 +833,7 @@ function showList() {
 }
 async function openForm(fileId, { andPrint = false } = {}) {
   await flushPending();
-  showToast(andPrint ? 'Preparando impressão…' : 'Abrindo ficha…');
+  showToast(t(andPrint ? 'toast.preparingPrint' : 'toast.openingForm'));
   try {
     const loaded = await drive.loadForm(fileId);
     if (andPrint) { await printWithImages(loaded); return; }
@@ -802,7 +863,7 @@ async function afterSignIn(session) {
   drive.resetDriveCache(); forms = null;
   const draft = loadDraft();
   if (draft) { state = draft; syncStatus = draft.meta.driveFileId ? 'idle' : 'dirty'; }
-  if (view === 'login') { busy = 'Preparando sua conta…'; render(); }
+  if (view === 'login') { busy = t('login.preparing'); render(); }
   const hasProfile = await ensureProfile();
   busy = '';
   if (!draft) state = freshState();
@@ -811,21 +872,22 @@ async function afterSignIn(session) {
   if (draft && !draft.meta.driveFileId && String(draft.identity.name).trim()) syncToDrive(false);
 }
 async function signIn() {
-  busy = 'Conectando ao Google…'; render();
+  busy = t('login.connecting'); render();
   try { await afterSignIn(await auth.signIn()); }
   catch (error) { busy = ''; render(); showToast(friendlyError(error), 'error'); }
 }
 async function signOut() {
-  const ok = await confirmDialog({ title: 'Sair da conta?', body: 'As fichas continuam no seu Google Drive e nada fica guardado neste aparelho. Para voltar, basta entrar de novo com a mesma conta.', confirmLabel: 'Sair' });
+  const D = (k, p) => t(`dialogs.${k}`, p);
+  const ok = await confirmDialog({ title: D('signOutTitle'), body: D('signOutBody'), confirmLabel: D('signOutConfirm') });
   if (!ok) return;
   await flushPending();
   // Dados de paciente não ficam no aparelho depois de sair (computador compartilhado, LGPD).
   // Se algo não chegou ao Drive (sem internet, ficha sem nome), avisa antes de apagar.
   if (syncStatus === 'dirty' || syncStatus === 'error' || syncStatus === 'offline') {
     const discard = await confirmDialog({
-      title: 'Há alterações que não foram para o Drive',
-      body: 'A ficha atual ainda não foi salva no Google Drive. Ao sair, ela é apagada deste aparelho e essas alterações se perdem. Para não perder, cancele, confira a conexão e o nome do paciente, e salve antes de sair.',
-      confirmLabel: 'Sair e descartar', danger: true,
+      title: D('unsavedTitle'),
+      body: D('unsavedBody'),
+      confirmLabel: D('discard'), danger: true,
     });
     if (!discard) return;
   }
@@ -836,13 +898,13 @@ async function signOut() {
   user = null; profile = null; forms = null; state = createInitialState(); view = 'login'; render();
 }
 async function deleteForm() {
-  const ok = await confirmDialog({ title: `Excluir a ficha de ${state.identity.name || 'paciente sem nome'}?`, body: 'Ela vai para a lixeira do Google Drive e pode ser recuperada por 30 dias.', confirmLabel: 'Excluir ficha', danger: true });
+  const ok = await confirmDialog({ title: t('dialogs.deleteTitle', { name: state.identity.name || t('dialogs.unnamed') }), body: t('dialogs.deleteBody'), confirmLabel: t('dialogs.deleteConfirm'), danger: true });
   if (!ok) return;
   clearTimeout(driveTimer);
   try {
     if (state.meta.driveFileId) await drive.trashForm(state.meta.driveFileId);
     localStorage.removeItem(draftKey());
-    state = freshState(); forms = null; showToast('Ficha excluída'); showList();
+    state = freshState(); forms = null; showToast(t('toast.formDeleted')); showList();
   } catch (error) { showToast(friendlyError(error), 'error'); }
 }
 
@@ -860,7 +922,7 @@ app.addEventListener('input', event => {
   if (input.type === 'number') value = value === '' ? '' : Math.max(0, Number(value));
   setAtPath(state, input.dataset.model, value);
   if (input.dataset.model === 'identity.name') {
-    const name = String(value).trim() || 'Nova avaliação';
+    const name = String(value).trim() || t('form.newAssessment');
     document.querySelectorAll('[data-bind="name"], .appbar-title').forEach(el => { el.textContent = name; });
   }
   setSync('dirty');
@@ -896,7 +958,7 @@ app.addEventListener('click', event => {
     case 'previous': goTo(currentStage - 1); break;
     case 'next': goTo(currentStage + 1); break;
     case 'save': persist(true); break;
-    case 'export': exportData(); break;
+    case 'export-pdf': exportPdfFile(); break;
     case 'print': printWithImages(state).catch(error => showToast(friendlyError(error), 'error')); break;
     case 'delete': deleteForm(); break;
     case 'focus-assessment': goTo(currentStage); break;
@@ -909,6 +971,7 @@ app.addEventListener('click', event => {
     case 'sign-in': signIn(); break;
     case 'switch-account': localStorage.removeItem('form-atm-session-v1'); signIn(); break;
     case 'account': openAccount(); break;
+    case 'language': openLanguageSheet(); break;
     case 'steps-sheet': openStepsSheet(); break;
     case 'fill-no': fillNo(button.dataset.group); break;
     case 'atlas-view': atlasView = button.dataset.view; atlasHover = null; localStorage.setItem('form-atm-atlas-view', atlasView); render(); break;
@@ -925,6 +988,9 @@ window.addEventListener('online', () => { if (user && profilePending && profile)
 window.addEventListener('online', () => { if (user && (syncStatus === 'offline' || syncStatus === 'error' || syncStatus === 'dirty')) syncToDrive(false); });
 window.addEventListener('offline', () => { if (user && view === 'form') setSync('offline'); });
 window.addEventListener('beforeunload', () => { try { if (user) writeDraft(); } catch {} });
+
+// Trocou o idioma: redesenha a tela atual (o 3D e a ilustração são montados de novo).
+onLanguageChange(() => { render(); });
 
 async function boot() {
   render();

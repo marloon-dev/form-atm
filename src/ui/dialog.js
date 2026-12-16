@@ -1,6 +1,7 @@
 // Diálogos acessíveis com <dialog> nativo (foco preso, Esc fecha, funciona em todos os webviews).
 // Substituem window.confirm, que não aparece em alguns apps nativos.
 import { icon } from './icons.js';
+import { t } from '../i18n/index.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -18,7 +19,7 @@ function open(html, { sheet = false, label = '' } = {}) {
 }
 
 /** Confirmação: devolve true se a pessoa confirmar. */
-export function confirmDialog({ title, body = '', confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', danger = false }) {
+export function confirmDialog({ title, body = '', confirmLabel = t('common.confirm'), cancelLabel = t('common.cancel'), danger = false }) {
   return new Promise((resolve) => {
     const d = open(`<form method="dialog" class="dialog-panel">
       <div class="dialog-icon ${danger ? 'is-danger' : ''}">${icon(danger ? 'alert' : 'info')}</div>
@@ -36,7 +37,7 @@ export function confirmDialog({ title, body = '', confirmLabel = 'Confirmar', ca
 export function sheet({ title, content, onAction }) {
   const d = open(`<div class="dialog-panel dialog-panel--sheet">
       <div class="sheet-grip" aria-hidden="true"></div>
-      <header class="sheet-head"><h2 class="dialog-title">${esc(title)}</h2><button class="btn btn-icon btn-ghost" data-close aria-label="Fechar">${icon('x')}</button></header>
+      <header class="sheet-head"><h2 class="dialog-title">${esc(title)}</h2><button class="btn btn-icon btn-ghost" data-close aria-label="${esc(t('common.close'))}">${icon('x')}</button></header>
       <div class="sheet-body">${content}</div></div>`, { sheet: true, label: title });
   d.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) { d.close(); return; }
