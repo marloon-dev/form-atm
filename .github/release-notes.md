@@ -2,13 +2,10 @@
 
 Ficha de avaliação da ATM e hábitos orais. As fichas ficam no **seu Google Drive**; o app não tem servidor.
 
-### Novidades da 1.0.4
-- **Dados pessoais completos:** data de nascimento (a idade é calculada sozinha), sexo, profissão e contato.
-- **Contato com código do país:** bandeira e DDI de todos os países, com Portugal (+351) já selecionado.
-- **Mapa da dor:** a mandíbula aparece inteira nas vistas profundas, e os nomes das marcações não ficam mais um por cima do outro.
-- **Ficha impressa e PDF** sem os campos de assinatura.
+### Novidades da 1.0.5
+- **Contato:** o campo do número mostra um exemplo no formato do país escolhido (912 345 678 para Portugal).
 
-A 1.0.3 corrigiu a tela de hábitos orais, que voltava ao topo ao responder.
+A 1.0.4 trouxe os dados pessoais completos (data de nascimento, sexo, profissão e contato com código do país), a mandíbula inteira nas vistas profundas do mapa da dor, os nomes das marcações sem sobreposição e a ficha sem os campos de assinatura.
 
 ### Qual baixar
 | Aparelho | Arquivo |
