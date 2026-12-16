@@ -147,7 +147,7 @@ As atualizações do computador são **assinadas** com a chave do projeto: o app
 | 🟠 | **Cabeça 3D** marca o músculo no mesmo laranja da ilustração 2D |
 | 📋 | **Questionário OBC** em pt-BR com a redação brasileira (o texto europeu ficou no pt-PT) |
 
-<p align="center"><img src="public/lancamento/img/ficha-pdf.webp" alt="As duas páginas da ficha em PDF: identificação, sintomas, movimentos e palpação na primeira; mapa da dor com ilustrações, hábitos orais e assinaturas na segunda"></p>
+<p align="center"><img src="public/lancamento/img/ficha-pdf.webp" alt="As duas páginas da ficha em PDF: identificação, sintomas, movimentos e palpação na primeira; mapa da dor com ilustrações e hábitos orais na segunda"></p>
 
 ## Funcionalidades
 
@@ -160,7 +160,7 @@ As atualizações do computador são **assinadas** com a chave do projeto: o app
 - **Salvamento automático no Drive**, com indicador: *Salvando…*, *Salvo no Google Drive* ou *Sem conexão — salvo neste dispositivo*.
 - **Funciona sem internet**: o rascunho fica no aparelho e sobe para o Drive quando a conexão volta.
 - **Sair apaga os dados do aparelho**, depois de enviar ao Drive o que estiver pendente. Se algo não chegou ao Drive, o app avisa antes.
-- **Exportar PDF** da ficha pronta em A4, com as ilustrações do mapa da dor, assinaturas e número das páginas: no computador abre o *Salvar como*, no celular abre o *Compartilhar* (Drive, Arquivos, WhatsApp, e-mail). O arquivo leva o nome do paciente e a data.
+- **Exportar PDF** da ficha pronta em A4, com as ilustrações do mapa da dor e número das páginas: no computador abre o *Salvar como*, no celular abre o *Compartilhar* (Drive, Arquivos, WhatsApp, e-mail). O arquivo leva o nome do paciente e a data.
 - **Idioma do app** em *Conta → Idioma*: muda a tela, a impressão e o PDF na hora.
 </details>
 
@@ -181,7 +181,7 @@ As atualizações do computador são **assinadas** com a chave do projeto: o app
 <details open>
 <summary><b>Mapa da dor anatômico</b></summary>
 
-- **Ilustração**: 6 vistas de um modelo anatômico real: frente, direita, esquerda, trás e duas **profundas**, sem a mandíbula, para os pterigoideos e a ATM. Ao tocar no músculo, aparece um alfinete com o nome, e as miniaturas contam as marcações de cada vista.
+- **Ilustração**: 6 vistas de um modelo anatômico real: frente, direita, esquerda, trás e duas **profundas**, sem o masseter e o arco zigomático, para o pterigoideo lateral e a ATM. Ao tocar no músculo, aparece um alfinete com o nome, e as miniaturas contam as marcações de cada vista.
 - **Cabeça 3D**: gire 360°, aproxime, ligue e desligue ossos e músculos e toque para marcar.
 - **11 estruturas por lado**: masseter, temporal, pterigoideo medial e lateral, **disco articular** e **cápsula articular** da ATM, supra-hióideos, ECOM, suboccipitais, trapézio superior e esplênio da cabeça.
 - **Disco e cápsula separados**, nos dois lados, em 2D e 3D: o disco (azul-escuro) aparece por uma janela na cápsula (azul-claro), e cada um é marcado sozinho. Fichas antigas com a “ATM” marcada abrem com disco e cápsula marcados.
@@ -454,6 +454,7 @@ Os comandos de ilustração e de capturas precisam do `npm run dev` rodando e do
 
 - **Modelo anatômico**: [Z-Anatomy](https://www.z-anatomy.com/) (CC BY-SA 4.0), baseado no BodyParts3D © DBCLS (CC BY 4.0). Detalhes em [`src/anatomy/LICENSE-modelo-3d.md`](src/anatomy/LICENSE-modelo-3d.md).
 - **Checklist de comportamentos orais** (OBC): instrumento do protocolo DC/TMD.
+- **Bandeiras do campo Contato**: fonte Twemoji Country Flags ([country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill), MIT), com as bandeiras do [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0). Códigos de país (DDI) dos metadados do [libphonenumber](https://github.com/google/libphonenumber). Detalhes em [`src/assets/fonts/LICENSE-TwemojiCountryFlags.md`](src/assets/fonts/LICENSE-TwemojiCountryFlags.md).
 - **Ícone e marca**: desenho original do autor, vetorizado nas cores do sistema.
 
 <div align="center">

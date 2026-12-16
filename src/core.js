@@ -67,7 +67,7 @@ export function createInitialState() {
   return {
     version: 1,
     meta: { id: newId(), driveFileId: '', createdAt: now, updatedAt: now },
-    identity: { name: '', age: '', date: new Date().toISOString().slice(0, 10), professional: '', notes: '' },
+    identity: { name: '', birthDate: '', age: '', sex: '', profession: '', contact: '', contactCountry: 'PT', date: new Date().toISOString().slice(0, 10), professional: '', notes: '' },
     symptoms: {
       headache: { right: [], left: [], otherRight: '', otherLeft: '' },
       openingPattern: '',
@@ -144,6 +144,16 @@ function isPlainObject(value) {
 }
 
 /** Mescla uma ficha salva (local ou do Drive) sobre o modelo vazio, sem perder campos novos. */
+/** Idade em anos completos na data de referência (ambas AAAA-MM-DD). '' se não der para calcular. */
+export function ageAt(birth, ref) {
+  const re = /^(\d{4})-(\d{2})-(\d{2})$/;
+  const b = re.exec(birth || ''); const r = re.exec(ref || '');
+  if (!b || !r) return '';
+  let age = Number(r[1]) - Number(b[1]);
+  if (Number(r[2]) < Number(b[2]) || (r[2] === b[2] && Number(r[3]) < Number(b[3]))) age -= 1;
+  return age >= 0 && age < 130 ? age : '';
+}
+
 export function normalizeState(saved) {
   const base = createInitialState();
   if (!isPlainObject(saved) || saved.version !== 1) return base;

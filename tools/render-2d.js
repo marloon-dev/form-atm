@@ -10,7 +10,8 @@ import { VIEWS_2D, ID_STEP, IMAGE_SIZE } from '../src/anatomy/views.js';
 const { width: W, height: H } = IMAGE_SIZE;
 const SS = 2; // supersampling
 const KEYS = STRUCTURES_3D.flatMap((s) => ['r', 'l'].map((side) => `${s.group}_${side}`));
-const DEEP_HIDE = new Set(['mandible', 'teethLower', 'zygomatic', 'masseter', 'temporalis']);
+// Vistas profundas: sem o arco zigomático, o masseter e o temporal; a mandíbula fica inteira, como os demais ossos.
+const DEEP_HIDE = new Set(['zygomatic', 'masseter', 'temporalis']);
 
 const gltf = await new Promise((res, rej) => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.load(MODEL_URL, res, undefined, rej); });
 const model = gltf.scene;

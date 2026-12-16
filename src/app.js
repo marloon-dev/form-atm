@@ -2,7 +2,7 @@ import {
   APP_NAME, STORAGE_KEY, stages, obcSleep, obcAwake, palpationGroups, regions,
   sleepScale, awakeScale, OPENING_PATTERNS, openingPatternLabel, choiceOptions, choiceLabel,
   HEADACHE_SITES, SOUND_TYPES, LOCKING_TYPES, painSites, faceSvgMarkup,
-  createInitialState, normalizeState, getAtPath, setAtPath, getProgress, stageDone,
+  createInitialState, normalizeState, getAtPath, setAtPath, getProgress, stageDone, ageAt,
 } from './core.js';
 import { t, formatDate, formatDateTime, formatNumber, getLanguage, languageInfo, availableLanguages, setLanguage, onLanguageChange } from './i18n/index.js';
 import * as auth from './auth/index.js';
@@ -13,6 +13,8 @@ import { confirmDialog, sheet } from './ui/dialog.js';
 import { STRUCTURES_3D, structureLabel, anatomyCredit } from './anatomy/structures.js';
 import { VIEWS_2D } from './anatomy/views.js';
 import { imageUrl as atlasImageUrl } from './anatomy/flat.js';
+import { placeLabels, nearestPoint } from './anatomy/labels.js';
+import { DIAL_CODES, DEFAULT_DIAL_COUNTRY, flagOf, dialCountries, phoneText } from './dial-codes.js';
 
 const app = document.querySelector('#app');
 let view = 'boot'; // boot | login | list | form
@@ -171,14 +173,30 @@ function callout(html, kind = 'info') {
 // ---------- etapas da ficha ----------
 function stagePatient() {
   return `${stageHeader(t('patient.title'), t('patient.sub'))}
+    ${section(t('patient.personal'))}
     <div class="grid">
-      ${field('identity.name', t('patient.name'), { span: 8, placeholder: t('patient.namePlaceholder'), required: true, help: t('patient.nameHelp') })}
-      ${field('identity.age', t('patient.age'), { type: 'number', span: 4, min: 0, step: 1, inputmode: 'numeric', placeholder: t('patient.agePlaceholder'), suffix: t('common.yearsUnit') })}
-      ${field('identity.date', t('patient.date'), { type: 'date', span: 4 })}
-      ${field('identity.professional', t('patient.professional'), { span: 8, placeholder: t('patient.professionalPlaceholder'), autocomplete: 'name' })}
+      ${field('identity.name', t('patient.name'), { span: 12, placeholder: t('patient.namePlaceholder'), required: true, help: t('patient.nameHelp') })}
+      ${field('identity.birthDate', t('patient.birthDate'), { type: 'date', span: 6 })}
+      ${field('identity.age', t('patient.age'), { type: 'number', span: 6, min: 0, step: 1, inputmode: 'numeric', suffix: t('common.yearsUnit') })}
+      <div class="field" style="--span:12"><span class="label" id="f-identity-sex-label">${safe(t('patient.sex'))}</span>${chips('identity.sex', [{ value: 'female', label: t('patient.female') }, { value: 'male', label: t('patient.male') }], 'single', t('patient.sex'))}</div>
+      ${field('identity.profession', t('patient.profession'), { span: 6 })}
+      ${phoneField()}
+      ${field('identity.date', t('patient.date'), { type: 'date', span: 6 })}
+      ${field('identity.professional', t('patient.professional'), { span: 6, placeholder: t('patient.professionalPlaceholder'), autocomplete: 'name' })}
       ${field('identity.notes', t('patient.notes'), { type: 'textarea', span: 12, placeholder: t('patient.notesPlaceholder') })}
     </div>
     ${callout(t('patient.driveCallout'), 'drive')}`;
+}
+// Contato: código do país (bandeira + DDI, Portugal por padrão) e o número.
+function phoneField() {
+  const country = DIAL_CODES[state.identity.contactCountry] ? state.identity.contactCountry : DEFAULT_DIAL_COUNTRY;
+  const options = dialCountries(getLanguage()).map(({ code, dial, name }) => `<option value="${code}"${code === country ? ' selected' : ''}>${flagOf(code)} ${safe(name)} (+${dial})</option>`).join('');
+  return `<div class="field" style="--span:6"><label class="label" for="f-identity-contact">${safe(t('patient.contact'))}</label>
+    <div class="phone">
+      <label class="phone-cc"><span class="phone-flag" aria-hidden="true">${flagOf(country)}</span><span class="phone-dial" aria-hidden="true">+${DIAL_CODES[country]}</span><svg class="phone-caret" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        <select class="phone-select" data-model="identity.contactCountry" aria-label="${safe(t('patient.dialCode'))}">${options}</select></label>
+      <input class="input phone-input" id="f-identity-contact" data-model="identity.contact" type="tel" inputmode="tel" autocomplete="off" value="${safe(state.identity.contact || '')}">
+    </div></div>`;
 }
 function stageSymptoms() {
   const sideCard = (side, inner) => `<article class="side-card side-card--${side}">${sideLabel(side)}${inner}</article>`;
@@ -350,7 +368,7 @@ function stageReview() {
       ${pending.length ? `<div class="chips chips--compact">${pending.map(([s, i]) => `<button type="button" class="chip chip--link" data-stage="${i}">${safe(s.label)} ${icon('next')}</button>`).join('')}</div>` : ''}</div>
     </div>
     <div class="summaries">
-      ${summary(t('stages.patient'), 0, [[T('name'), state.identity.name], [T('age'), state.identity.age ? t('common.years', { count: Number(state.identity.age) }) : ''], [T('date'), formatDate(state.identity.date)], [T('professional'), state.identity.professional]])}
+      ${summary(t('stages.patient'), 0, [[T('name'), state.identity.name], [t('patient.birthDate'), formatDate(state.identity.birthDate)], [t('patient.sex'), state.identity.sex ? t(`patient.${state.identity.sex}`) : ''], [t('patient.profession'), state.identity.profession], [t('patient.contact'), phoneText(state.identity.contactCountry, state.identity.contact)], [T('age'), state.identity.age ? t('common.years', { count: Number(state.identity.age) }) : ''], [T('date'), formatDate(state.identity.date)], [T('professional'), state.identity.professional]])}
       ${summary(t('stages.symptoms'), 1, [[T('headacheRight'), state.symptoms.headache.right], [T('headacheLeft'), state.symptoms.headache.left], [T('pattern'), pattern]])}
       ${summary(T('movements'), 2, [[t('movement.painFreeOpening'), mm(state.movement.painFreeOpening)], [t('movement.maxOpening'), mm(state.movement.maxOpening)], [T('lateralRL'), `${mm(state.movement.lateralRight)} / ${mm(state.movement.lateralLeft)}`], [t('movement.protrusion'), mm(state.movement.protrusion)]])}
       ${summary(t('stages.palpation'), 3, [[T('answers'), t('common.of', { done: palpCount, total: 66 })], [T('notes'), state.palpation.notes]])}
@@ -566,8 +584,35 @@ function shortLabel(key) {
   return `${label} ${t(side === 'r' ? 'common.rightShort' : 'common.leftShort')}`;
 }
 function pinMarkup(key, pos) {
-  return `<span class="atlas-pin" style="left:${(pos.x * 100).toFixed(2)}%;top:${(pos.y * 100).toFixed(2)}%">${safe(shortLabel(key))}</span>`;
+  return `<span class="atlas-pin" data-x="${pos.x}" data-y="${pos.y}">${safe(shortLabel(key))}</span>`;
 }
+// Distribui as etiquetas para não ficarem uma por cima da outra; a haste liga cada uma ao seu ponto.
+function layoutPins(box) {
+  const W = box.clientWidth, H = box.clientHeight;
+  const pins = [...box.querySelectorAll('.atlas-pin')];
+  box.querySelector('svg')?.remove();
+  if (!W || !H || !pins.length) return;
+  const base = box.getBoundingClientRect();
+  const cap = box.parentElement.querySelector('.atlas-caption')?.getBoundingClientRect();
+  const obstacles = cap ? [{ x: cap.left - base.left, y: cap.top - base.top, w: cap.width, h: cap.height }] : [];
+  const items = pins.map((el) => ({ ax: +el.dataset.x * W, ay: +el.dataset.y * H, w: el.offsetWidth, h: el.offsetHeight }));
+  const rects = placeLabels(items, { width: W, height: H, obstacles });
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'atlas-leaders');
+  pins.forEach((el, i) => {
+    const r = rects[i], { ax, ay } = items[i];
+    el.style.left = `${r.x}px`; el.style.top = `${r.y}px`;
+    const p = nearestPoint(r, ax, ay);
+    const line = document.createElementNS(NS, 'line');
+    Object.entries({ x1: ax, y1: ay, x2: p.x, y2: p.y }).forEach(([k, v]) => line.setAttribute(k, v.toFixed(1)));
+    const dot = document.createElementNS(NS, 'circle');
+    Object.entries({ cx: ax, cy: ay, r: 3.5 }).forEach(([k, v]) => dot.setAttribute(k, v.toFixed(1)));
+    svg.append(line, dot);
+  });
+  box.prepend(svg);
+}
+let pinsObserver = null;
 async function mountAtlasIfNeeded() {
   const canvas = document.querySelector('#atlas-canvas');
   if (!canvas) return;
@@ -575,7 +620,7 @@ async function mountAtlasIfNeeded() {
   const draw = (view) => {
     flat.paint(canvas, view, state.painMap.structures || [], atlasHover);
     const pins = document.querySelector('#atlas-pins');
-    if (pins) pins.innerHTML = (state.painMap.structures || []).filter((k) => view.visible.has(k)).map((k) => pinMarkup(k, view.visible.get(k))).join('');
+    if (pins) { pins.innerHTML = (state.painMap.structures || []).filter((k) => view.visible.has(k)).map((k) => pinMarkup(k, view.visible.get(k))).join(''); layoutPins(pins); }
   };
   const cached = flat.readyView(atlasView);
   if (cached) draw(cached); else canvas.parentElement.classList.add('is-loading');
@@ -584,6 +629,20 @@ async function mountAtlasIfNeeded() {
   if (!document.body.contains(canvas)) return;
   canvas.parentElement.classList.remove('is-loading');
   if (!cached) draw(view);
+  // Refaz a distribuição das etiquetas quando a ilustração muda de tamanho (girar o aparelho, janela).
+  pinsObserver?.disconnect();
+  const pinsBox = document.querySelector('#atlas-pins');
+  if (pinsBox && 'ResizeObserver' in window) {
+    let lastW = 0, lastH = 0;
+    pinsObserver = new ResizeObserver(() => {
+      if (!document.body.contains(pinsBox)) { pinsObserver.disconnect(); return; }
+      if (pinsBox.clientWidth === lastW && pinsBox.clientHeight === lastH) return;
+      lastW = pinsBox.clientWidth; lastH = pinsBox.clientHeight;
+      layoutPins(pinsBox);
+    });
+    pinsObserver.observe(pinsBox);
+  }
+  document.fonts?.ready.then(() => { if (document.body.contains(pinsBox)) layoutPins(pinsBox); });
   const toFrac = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   canvas.addEventListener('click', (e) => {
     const key = flat.pickAt(view, ...toFrac(e), e.pointerType === 'mouse' ? 6 : 16);
@@ -949,9 +1008,14 @@ app.addEventListener('change', event => {
   let value = input.value;
   if (input.type === 'number') value = value === '' ? '' : Math.max(0, Number(value));
   setAtPath(state, input.dataset.model, value);
+  // A idade sai da data de nascimento (na data da avaliação).
+  if ((input.dataset.model === 'identity.birthDate' || input.dataset.model === 'identity.date') && state.identity.birthDate) {
+    const age = ageAt(state.identity.birthDate, state.identity.date || new Date().toISOString().slice(0, 10));
+    if (age !== '') state.identity.age = age;
+  }
   persist();
   if (input.type === 'radio' && input.dataset.model.startsWith('habits.')) { updateHabitInPlace(input); return; }
-  if (input.type === 'radio' || input.type === 'date' || input.dataset.model === 'identity.age') render();
+  if (input.type === 'radio' || input.type === 'date' || input.dataset.model === 'identity.age' || input.dataset.model === 'identity.contactCountry') render();
 });
 app.addEventListener('keydown', event => {
   if (event.target.id === 'viewer3d' && viewer) {

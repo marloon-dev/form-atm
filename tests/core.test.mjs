@@ -90,3 +90,23 @@ test('ficha antiga: ATM única vira disco + cápsula do mesmo lado', async () =>
   const s = normalizeState(JSON.parse(JSON.stringify(old)));
   assert.deepEqual(s.painMap.structures, ['masseter_r', 'atmDisc_r', 'atmCapsule_r', 'atmDisc_l', 'atmCapsule_l']);
 });
+
+test('age comes from the birth date on the evaluation date', async () => {
+  const { ageAt } = await import('../src/core.js');
+  assert.equal(ageAt('1990-12-17', '2026-12-16'), 35);
+  assert.equal(ageAt('1990-12-16', '2026-12-16'), 36);
+  assert.equal(ageAt('', '2026-12-16'), '');
+  assert.equal(ageAt('2030-01-01', '2026-12-16'), '');
+  assert.equal(createInitialState().identity.birthDate, '');
+});
+
+test('contact keeps the country dial code, Portugal by default', async () => {
+  const { DIAL_CODES, phoneText } = await import('../src/dial-codes.js');
+  assert.equal(createInitialState().identity.contactCountry, 'PT');
+  assert.ok(Object.keys(DIAL_CODES).length > 240);
+  assert.equal(DIAL_CODES.PT, '351');
+  assert.equal(DIAL_CODES.BR, '55');
+  assert.equal(phoneText('PT', '912 345 678'), '+351 912 345 678');
+  assert.equal(phoneText('BR', ''), '');
+  assert.equal(phoneText('PT', '+44 20 7946 0000'), '+44 20 7946 0000');
+});

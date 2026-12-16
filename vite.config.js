@@ -60,7 +60,7 @@ export default defineConfig({
       },
       workbox: {
         // Só os arquivos do app; chamadas ao Google nunca passam pelo cache.
-        globPatterns: ['**/*.{js,css,html,svg,png,glb}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,glb,woff2}'],
         // A página de lançamento é um site à parte: não entra no cache offline do app.
         globIgnores: ['lancamento/**'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,

@@ -6,6 +6,7 @@ import {
 } from './core.js';
 import { isNative, isTauri } from './platform.js';
 import { structureLabel, anatomyCredit } from './anatomy/structures.js';
+import { phoneText } from './dial-codes.js';
 import { t, formatDate, formatNumber, getLanguage, languageInfo } from './i18n/index.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,8 +40,6 @@ export const PRINT_CSS = `
 .p-obc td:nth-child(1){width:4%;text-align:center}.p-obc td:nth-child(2){text-align:left}.p-obc td:nth-child(3){width:26%}
 .p-3d{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.p-3d figure{margin:0;text-align:center;border:1px solid #c9d3da;border-radius:6px;padding:4px}.p-3d img{width:100%;height:auto;display:block}.p-3d figcaption{font-size:7.5pt;color:#51626f}
 .p-credit{font-size:6.5pt;color:#7a8892;margin-top:3px}
-.p-sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:26px;break-inside:avoid}
-.p-sign div{border-top:1px solid #1d2b36;padding-top:3px;font-size:8pt;text-align:center;color:#51626f}
 .p-foot{margin-top:12px;font-size:7pt;color:#7a8892;text-align:center}
 `;
 
@@ -70,7 +69,8 @@ export function buildPrintBody(state, { images = null } = {}) {
   <header class="p-head"><div class="p-brand">${APP_NAME}<small>${L('subtitle')}</small></div><div class="p-meta">${L('formOf', { date: brDate(state.identity.date) })}</div></header>
   <section class="p-id">
     <div>${L('patient')}<b>${esc(state.identity.name || '—')}</b></div><div>${L('age')}<b>${esc(age)}</b></div><div>${L('evalDate')}<b>${esc(brDate(state.identity.date))}</b></div>
-    <div style="grid-column:1/-1">${L('professional')}<b>${esc(state.identity.professional || '—')}</b></div>
+    <div>${L('birthDate')}<b>${esc(state.identity.birthDate ? brDate(state.identity.birthDate) : '—')}</b></div><div>${L('sex')}<b>${esc(state.identity.sex ? t(`patient.${state.identity.sex}`) : '—')}</b></div><div>${L('profession')}<b>${esc(state.identity.profession || '—')}</b></div>
+    <div>${L('professional')}<b>${esc(state.identity.professional || '—')}</b></div><div style="grid-column:2/-1">${L('contact')}<b>${esc(phoneText(state.identity.contactCountry, state.identity.contact) || '—')}</b></div>
   </section>
   ${notes(t('print.initialNotes'), state.identity.notes)}
 
@@ -120,7 +120,6 @@ export function buildPrintBody(state, { images = null } = {}) {
     ${notes(t('print.notes'), state.habits.notes)}
   </section>
 
-  <div class="p-sign"><div>${L('signPro')}</div><div>${L('signPatient')}</div></div>
   <div class="p-foot">${L('footer', { app: APP_NAME })}</div>
 </article>`;
 }
