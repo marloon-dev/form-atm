@@ -410,6 +410,7 @@ function renderLogin() {
           <li>${icon('lock')}<span><strong>Seus dados ficam só no seu Drive.</strong> O app não tem servidor e não guarda cópias.</span></li>
           <li>${icon('drive')}<span>Acesso apenas aos arquivos que o próprio app cria — o resto do seu Drive não é visto.</span></li>
         </ul>
+        <p class="login-legal"><a href="./privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>
       </div>
     </main>
   </div><div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>`;
