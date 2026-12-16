@@ -32,4 +32,6 @@ export const drive = {
     return id;
   },
   async trashForm(fileId) { const db = read(); delete db[fileId]; write(db); },
+  async loadProfile() { await wait(); const p = localStorage.getItem(`${KEY}:perfil`); return p ? JSON.parse(p) : null; },
+  async saveProfile(profile) { await wait(); localStorage.setItem(`${KEY}:perfil`, JSON.stringify(profile)); },
 };

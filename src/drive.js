@@ -126,6 +126,38 @@ export async function trashForm(fileId) {
   });
 }
 
+let profileFileId = null;
+
+/** Perfil do profissional (nome que preenche as fichas). Devolve null se ainda não existe. */
+export async function loadProfile() {
+  if (demoDrive) return demoDrive.loadProfile();
+  const parent = await ensureFolder();
+  const query = `'${q(parent)}' in parents and appProperties has { key='${APP_KEY}' and value='perfil' } and trashed=false`;
+  const res = await call(`${API}/files?${new URLSearchParams({ q: query, fields: 'files(id)', pageSize: '1', spaces: 'drive' })}`);
+  const { files } = await res.json();
+  if (!files?.length) return null;
+  profileFileId = files[0].id;
+  const data = await (await call(`${API}/files/${encodeURIComponent(profileFileId)}?alt=media`)).json();
+  return { professional: String(data?.professional || '') };
+}
+
+/** Cria ou atualiza o perfil no Drive. */
+export async function saveProfile(profile) {
+  if (demoDrive) return demoDrive.saveProfile(profile);
+  const parent = await ensureFolder();
+  if (!profileFileId) await loadProfile().catch(() => null);
+  const body = JSON.stringify({ application: 'Form ATM', version: 1, professional: profile.professional, updatedAt: new Date().toISOString() });
+  const metadata = { name: 'Perfil do profissional.json', mimeType: 'application/json', appProperties: { [APP_KEY]: 'perfil' } };
+  const isNew = !profileFileId;
+  if (isNew) metadata.parents = [parent];
+  const boundary = `formatm${Math.random().toString(36).slice(2)}`;
+  const multipart = [`--${boundary}`, 'Content-Type: application/json; charset=UTF-8', '', JSON.stringify(metadata), `--${boundary}`, 'Content-Type: application/json; charset=UTF-8', '', body, `--${boundary}--`, ''].join('\r\n');
+  const url = isNew ? `${UPLOAD}/files?uploadType=multipart&fields=id` : `${UPLOAD}/files/${encodeURIComponent(profileFileId)}?uploadType=multipart&fields=id`;
+  const res = await call(url, { method: isNew ? 'POST' : 'PATCH', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body: multipart });
+  profileFileId = (await res.json()).id;
+}
+
 export function resetDriveCache() {
   folderId = null;
+  profileFileId = null;
 }

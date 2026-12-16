@@ -21,6 +21,9 @@ let forms = null; // lista de fichas do Drive (null = ainda não carregada)
 let listError = '';
 let listQuery = '';
 let busy = '';
+let profile = null; // { professional } — nome que preenche "Profissional responsável"
+let profileFirstTime = false;
+let profilePending = false; // perfil ainda não foi para o Drive (ex.: sem internet)
 let syncStatus = 'idle'; // idle | dirty | saving | saved | offline | error
 let saving = null; // salvamento em andamento (evita criar o mesmo arquivo duas vezes)
 let saveAgain = false;
@@ -29,6 +32,13 @@ let saveTimer;
 let driveTimer;
 
 const draftKey = () => `${STORAGE_KEY}:${user?.email || 'anon'}`;
+const profileKey = () => `form-atm-profile-v1:${user?.email || 'anon'}`;
+/** Ficha nova já com o nome do profissional. */
+function freshState() {
+  const s = createInitialState();
+  if (profile?.professional) s.identity.professional = profile.professional;
+  return s;
+}
 
 function loadDraft() {
   try {
@@ -416,6 +426,49 @@ function renderLogin() {
   </div><div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>`;
 }
 
+function renderProfile() {
+  const first = profileFirstTime;
+  const suggestion = profile?.professional || user?.name || '';
+  app.innerHTML = `<div class="login login--single">
+    <main class="login-main" id="main">
+      <form class="login-card" id="profile-form" novalidate>
+        <div class="login-brand">${brandMark()}<div class="brand-text"><span class="brand-name">${APP_NAME}</span><span class="brand-sub">saúde orofacial</span></div></div>
+        <h1>${first ? 'Como seu nome deve aparecer nas fichas?' : 'Nome nas fichas'}</h1>
+        <p class="lede">Ele preenche automaticamente o campo <strong>Profissional responsável</strong> em todas as fichas novas.</p>
+        <div class="field"><label class="label" for="profile-name">Nome completo<span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="profile-name" name="professional" type="text" autocomplete="name" autocapitalize="words" value="${safe(suggestion)}" placeholder="Ex.: Dra. Ana Paula Souza" aria-required="true" aria-describedby="profile-help">
+          <p class="help" id="profile-help">Use o nome como deve sair na impressão, com título se quiser (ex.: Dra., Ft.).</p>
+          <p class="field-error" id="profile-error" role="alert" hidden>Digite seu nome completo.</p></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit" ${busy ? 'disabled aria-busy="true"' : ''}>${busy ? '<span class="spinner" aria-hidden="true"></span>' : ''}<span>${busy ? safe(busy) : first ? 'Salvar e continuar' : 'Salvar'}</span></button>
+        ${first ? '' : '<button class="btn btn-ghost btn-block" type="button" data-action="profile-cancel">Cancelar</button>'}
+        <p class="help profile-note">${icon('drive')}<span>Salvo no seu Google Drive, junto das fichas. Você pode mudar depois em <strong>Conta</strong>.</span></p>
+      </form>
+    </main>
+  </div><div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>`;
+  const input = document.querySelector('#profile-name');
+  input?.focus({ preventScroll: true });
+  input?.setSelectionRange(input.value.length, input.value.length);
+}
+async function saveProfileFromForm(form) {
+  const input = form.querySelector('#profile-name');
+  const name = input.value.replace(/\s+/g, ' ').trim();
+  const error = form.querySelector('#profile-error');
+  if (name.length < 3) { error.hidden = false; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+  const previous = profile?.professional || '';
+  profile = { professional: name };
+  localStorage.setItem(profileKey(), JSON.stringify(profile));
+  // A ficha aberta ainda sem profissional (ou com o nome antigo) passa a usar o novo nome.
+  if (!state.identity.professional || state.identity.professional === previous) { state.identity.professional = name; writeDraft(); }
+  busy = 'Salvando…'; renderProfile();
+  try { await drive.saveProfile(profile); }
+  catch (e) { console.warn('Perfil salvo só neste aparelho por enquanto', e); profilePending = true; }
+  busy = '';
+  const first = profileFirstTime;
+  profileFirstTime = false;
+  showList();
+  showToast(first ? `Pronto, ${name.split(' ')[0]}! Seu nome já entra nas fichas novas.` : 'Nome atualizado');
+}
+
 function listSkeleton() {
   return Array.from({ length: 4 }, () => `<div class="row row--skeleton" aria-hidden="true"><span class="sk sk-avatar"></span><span class="sk sk-line"></span><span class="sk sk-line sk-short"></span></div>`).join('');
 }
@@ -594,6 +647,7 @@ function focusKey(el) {
 function render() {
   if (view === 'boot') { app.innerHTML = `<div class="boot">${brandMark('brand-mark--lg')}<span class="spinner" aria-label="Carregando"></span></div>`; return; }
   if (view === 'login') { renderLogin(); return; }
+  if (view === 'profile') { renderProfile(); return; }
   const key = focusKey(document.activeElement);
   const title = view === 'list' ? 'Pacientes' : (state.identity.name || 'Nova avaliação');
   app.innerHTML = `<a class="skip-link" href="#main">Pular para o conteúdo</a><div class="shell">${sidebar()}${appbar(title)}<main class="main" id="main">${view === 'list' ? renderList() : renderForm()}</main>${tabbar()}</div><div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>`;
@@ -668,9 +722,10 @@ function openAccount() {
   sheet({
     title: 'Conta',
     content: `<div class="account-sheet">${avatar(user, 'avatar--lg')}<div><p class="account-name">${safe(user?.name || 'Conta Google')}</p><p class="help">${safe(user?.email || '')}</p></div></div>
+      <div class="account-pro"><div><p class="label">Nome nas fichas</p><p class="account-pro-name">${safe(profile?.professional || '—')}</p></div><button class="btn btn-secondary btn-sm" data-sheet-action="edit-profile">${icon('edit')}<span>Alterar</span></button></div>
       ${callout('As fichas ficam na pasta <strong>“Form ATM”</strong> do seu Google Drive. Para ver os arquivos, abra o Drive e procure por essa pasta.', 'drive')}
       <button class="btn btn-secondary btn-block" data-sheet-action="sign-out">${icon('logout')}<span>Sair da conta</span></button>`,
-    onAction: (action) => { if (action === 'sign-out') signOut(); },
+    onAction: (action) => { if (action === 'sign-out') signOut(); if (action === 'edit-profile') { profileFirstTime = false; view = 'profile'; render(); } },
   });
 }
 function openStepsSheet() {
@@ -726,14 +781,32 @@ async function openForm(fileId, { andPrint = false } = {}) {
 }
 async function newForm() {
   await flushPending();
-  state = createInitialState(); syncStatus = 'idle'; writeDraft(); goTo(0);
+  state = freshState(); syncStatus = 'idle'; writeDraft(); goTo(0);
   document.querySelector('#f-identity-name')?.focus({ preventScroll: true });
 }
+async function ensureProfile() {
+  try { profile = JSON.parse(localStorage.getItem(profileKey()) || 'null'); } catch { profile = null; }
+  if (profile?.professional) {
+    // Atualiza em segundo plano (pode ter mudado em outro aparelho).
+    drive.loadProfile().then((p) => { if (p?.professional && p.professional !== profile.professional) { profile = p; localStorage.setItem(profileKey(), JSON.stringify(p)); } }).catch(() => {});
+    return true;
+  }
+  try {
+    const remote = await drive.loadProfile();
+    if (remote?.professional) { profile = remote; localStorage.setItem(profileKey(), JSON.stringify(remote)); return true; }
+  } catch (error) { console.warn('Não foi possível ler o perfil no Drive', error); }
+  return false;
+}
 async function afterSignIn(session) {
-  user = session.user; busy = '';
+  user = session.user;
   drive.resetDriveCache(); forms = null;
   const draft = loadDraft();
   if (draft) { state = draft; syncStatus = draft.meta.driveFileId ? 'idle' : 'dirty'; }
+  if (view === 'login') { busy = 'Preparando sua conta…'; render(); }
+  const hasProfile = await ensureProfile();
+  busy = '';
+  if (!draft) state = freshState();
+  if (!hasProfile) { profileFirstTime = true; view = 'profile'; render(); return; }
   showList();
   if (draft && !draft.meta.driveFileId && String(draft.identity.name).trim()) syncToDrive(false);
 }
@@ -747,7 +820,7 @@ async function signOut() {
   if (!ok) return;
   await flushPending();
   try { await auth.signOut(); } catch (error) { console.warn(error); }
-  user = null; forms = null; state = createInitialState(); view = 'login'; render();
+  user = null; profile = null; forms = null; state = createInitialState(); view = 'login'; render();
 }
 async function deleteForm() {
   const ok = await confirmDialog({ title: `Excluir a ficha de ${state.identity.name || 'paciente sem nome'}?`, body: 'Ela vai para a lixeira do Google Drive e pode ser recuperada por 30 dias.', confirmLabel: 'Excluir ficha', danger: true });
@@ -756,11 +829,17 @@ async function deleteForm() {
   try {
     if (state.meta.driveFileId) await drive.trashForm(state.meta.driveFileId);
     localStorage.removeItem(draftKey());
-    state = createInitialState(); forms = null; showToast('Ficha excluída'); showList();
+    state = freshState(); forms = null; showToast('Ficha excluída'); showList();
   } catch (error) { showToast(friendlyError(error), 'error'); }
 }
 
+app.addEventListener('submit', event => {
+  if (event.target.id !== 'profile-form') return;
+  event.preventDefault();
+  if (!busy) saveProfileFromForm(event.target);
+});
 app.addEventListener('input', event => {
+  if (event.target.id === 'profile-name') { event.target.removeAttribute('aria-invalid'); const err = document.querySelector('#profile-error'); if (err) err.hidden = true; }
   if (event.target.id === 'list-search') { listQuery = event.target.value; render(); return; }
   const input = event.target.closest('[data-model]');
   if (!input || input.type === 'radio') return;
@@ -811,6 +890,7 @@ app.addEventListener('click', event => {
     case 'show-list': flushPending(); showList(); break;
     case 'refresh-list': forms = null; showList(); loadList(); break;
     case 'new-form': newForm(); break;
+    case 'profile-cancel': showList(); break;
     case 'open-form': openForm(button.dataset.file); break;
     case 'print-form': openForm(button.dataset.file, { andPrint: true }); break;
     case 'sign-in': signIn(); break;
@@ -828,6 +908,7 @@ app.addEventListener('click', event => {
     case 'zoom': viewer?.zoom(button.dataset.dir === 'in' ? 0.82 : 1.22); break;
   }
 });
+window.addEventListener('online', () => { if (user && profilePending && profile) drive.saveProfile(profile).then(() => { profilePending = false; }).catch(() => {}); });
 window.addEventListener('online', () => { if (user && (syncStatus === 'offline' || syncStatus === 'error' || syncStatus === 'dirty')) syncToDrive(false); });
 window.addEventListener('offline', () => { if (user && view === 'form') setSync('offline'); });
 window.addEventListener('beforeunload', () => { try { if (user) writeDraft(); } catch {} });
