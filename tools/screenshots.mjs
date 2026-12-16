@@ -2,6 +2,7 @@
 // Precisa do servidor de desenvolvimento rodando (npm run dev) e do Google Chrome instalado.
 // Uso: node tools/screenshots.mjs [url-base] [--site]   (padrão http://localhost:5747)
 //   --site  gera só as capturas da página de lançamento (site-*.webp)
+//   --idiomas  gera só o seletor de idioma (desktop-11-idiomas.webp e mobile-11-idiomas.webp)
 // Pacientes e dados são fictícios.
 import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile, mkdir, rm } from 'node:fs/promises';
@@ -11,6 +12,7 @@ import { createInitialState, fileNameFor } from '../src/core.js';
 
 const args = process.argv.slice(2);
 const onlySite = args.includes('--site');
+const onlyLang = args.includes('--idiomas');
 const base = args.find((a) => !a.startsWith('--')) || 'http://localhost:5747';
 const OUT = path.resolve('public/lancamento/img');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -85,6 +87,7 @@ async function waitFor(expression, ms = 15000) {
   throw new Error(`Tempo esgotado esperando: ${expression}`);
 }
 async function shot(name) {
+  if (onlyLang && !name.endsWith('-idiomas')) return;
   await sleep(500);
   const { result } = await send('Page.captureScreenshot', { format: 'webp', quality: 86 });
   await writeFile(path.join(OUT, `${name}.webp`), Buffer.from(result.data, 'base64'));
@@ -128,7 +131,7 @@ try {
 
     await click(`[data-action="open-form"][data-file="${FULL_ID}"]`);
     await waitFor('!!document.querySelector(".stage-title")');
-    const names = ['03-paciente', '04-sintomas', '05-movimento', '06-palpacao', '07-mapa-ilustracao', '09-habitos', '10-revisao'];
+    const names = onlyLang ? [] : ['03-paciente', '04-sintomas', '05-movimento', '06-palpacao', '07-mapa-ilustracao', '09-habitos', '10-revisao'];
     for (let i = 0; i < names.length; i++) {
       await stage(i);
       if (i === 4) await waitFor('!!document.querySelector(".atlas canvas, canvas")', 20000).then(() => sleep(1500));
@@ -154,7 +157,7 @@ try {
     await sleep(400);
 
     // A ficha como sai no PDF: páginas 1 e 2 lado a lado (mesmo layout A4 do PDF e da impressão).
-    if (!vp.mobile) {
+    if (!vp.mobile && !onlyLang) {
       const ok = await js(`(async () => {
         const { buildPrintBody, PRINT_CSS } = await import('/src/print.js');
         const flat = await import('/src/anatomy/flat.js');
@@ -182,7 +185,7 @@ try {
   }
 
   // Composição de capa: navegador + celular lado a lado (tools/showcase.html).
-  if (!onlySite) {
+  if (!onlySite && !onlyLang) {
   console.log('capa');
   await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 2, mobile: false });
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
@@ -192,6 +195,7 @@ try {
   }
 
   // Página de lançamento (public/lancamento/), sem animações de entrada.
+  if (!onlyLang) {
   console.log('página de lançamento');
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   const site = async (vp, ua) => {
@@ -210,6 +214,7 @@ try {
   console.log('  ✓ site-downloads');
   await site({ width: 390, height: 844, deviceScaleFactor: 3, mobile: true }, { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36', platform: 'Linux armv8l' });
   await shot('site-mobile');
+  }
 } finally {
   chrome.kill();
   await sleep(300);
