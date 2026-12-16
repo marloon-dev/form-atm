@@ -1,4 +1,4 @@
-// Gera as capturas de tela do README (docs/screenshots/) com o app em modo demonstração.
+// Gera as capturas de tela do README (public/lancamento/img/) com o app em modo demonstração.
 // Precisa do servidor de desenvolvimento rodando (npm run dev) e do Google Chrome instalado.
 // Uso: node tools/screenshots.mjs [url-base]   (padrão http://localhost:5747)
 // Pacientes e dados são fictícios.
@@ -9,7 +9,7 @@ import path from 'node:path';
 import { createInitialState, fileNameFor } from '../src/core.js';
 
 const base = process.argv[2] || 'http://localhost:5747';
-const OUT = path.resolve('docs/screenshots');
+const OUT = path.resolve('public/lancamento/img');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

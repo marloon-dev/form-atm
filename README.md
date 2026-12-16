@@ -12,11 +12,11 @@ Avaliação clínica em 7 etapas, mapa da dor anatômico em 2D e 3D, fichas salv
 ![Plataformas](https://img.shields.io/badge/plataformas-Web%20%C2%B7%20Android%20%C2%B7%20Mac%20%C2%B7%20Windows%20%C2%B7%20Linux-1b3042)
 ![Dados](https://img.shields.io/badge/dados-no%20seu%20Google%20Drive-0b5552?logo=googledrive&logoColor=white)
 
-**[Abrir no navegador](https://marloon-dev.github.io/form-atm/)** · **[Baixar instaladores](https://github.com/marloon-dev/form-atm/releases/latest)** · **[Política de privacidade](https://marloon-dev.github.io/form-atm/privacidade.html)**
+**[Conhecer o Form ATM](https://marloon-dev.github.io/form-atm/lancamento/)** · **[Abrir no navegador](https://marloon-dev.github.io/form-atm/)** · **[Baixar instaladores](https://github.com/marloon-dev/form-atm/releases/latest)** · **[Política de privacidade](https://marloon-dev.github.io/form-atm/privacidade.html)**
 
 <br>
 
-<img src="docs/screenshots/capa.webp" alt="Form ATM no computador (mapa da dor) e no celular (lista de pacientes)">
+<img src="public/lancamento/img/capa.webp" alt="Form ATM no computador (mapa da dor) e no celular (lista de pacientes)">
 
 </div>
 
@@ -98,53 +98,53 @@ Um **indicador de preenchimento** mostra o progresso da ficha; no celular, as et
 <table>
 <tr><th width="68%">Computador</th><th>Celular</th></tr>
 <tr>
-<td><img src="docs/screenshots/desktop-01-login.webp" alt="Tela de login no computador"></td>
-<td><img src="docs/screenshots/mobile-01-login.webp" alt="Tela de login no celular"></td>
+<td><img src="public/lancamento/img/desktop-01-login.webp" alt="Tela de login no computador"></td>
+<td><img src="public/lancamento/img/mobile-01-login.webp" alt="Tela de login no celular"></td>
 </tr>
 <tr><td colspan="2"><b>Entrar com Google.</b> Um botão, sem cadastro. As fichas ficam no Drive da própria conta.</td></tr>
 <tr>
-<td><img src="docs/screenshots/desktop-02-pacientes.webp" alt="Lista de pacientes no computador"></td>
-<td><img src="docs/screenshots/mobile-02-pacientes.webp" alt="Lista de pacientes no celular"></td>
+<td><img src="public/lancamento/img/desktop-02-pacientes.webp" alt="Lista de pacientes no computador"></td>
+<td><img src="public/lancamento/img/mobile-02-pacientes.webp" alt="Lista de pacientes no celular"></td>
 </tr>
 <tr><td colspan="2"><b>Pacientes.</b> Busca por nome, impressão direta e acesso rápido a cada ficha.</td></tr>
 <tr>
-<td><img src="docs/screenshots/desktop-03-paciente.webp" alt="Etapa Paciente no computador"></td>
-<td><img src="docs/screenshots/mobile-03-paciente.webp" alt="Etapa Paciente no celular"></td>
+<td><img src="public/lancamento/img/desktop-03-paciente.webp" alt="Etapa Paciente no computador"></td>
+<td><img src="public/lancamento/img/mobile-03-paciente.webp" alt="Etapa Paciente no celular"></td>
 </tr>
 <tr><td colspan="2"><b>1 · Paciente.</b> Identificação, com a profissional já preenchida.</td></tr>
 <tr>
-<td><img src="docs/screenshots/desktop-04-sintomas.webp" alt="Etapa Sintomas no computador"></td>
-<td><img src="docs/screenshots/mobile-04-sintomas.webp" alt="Etapa Sintomas no celular"></td>
+<td><img src="public/lancamento/img/desktop-04-sintomas.webp" alt="Etapa Sintomas no computador"></td>
+<td><img src="public/lancamento/img/mobile-04-sintomas.webp" alt="Etapa Sintomas no celular"></td>
 </tr>
 <tr><td colspan="2"><b>2 · Sintomas.</b> Cartões lado a lado para direito e esquerdo.</td></tr>
 <tr>
-<td><img src="docs/screenshots/desktop-05-movimento.webp" alt="Etapa Movimento no computador"></td>
-<td><img src="docs/screenshots/mobile-05-movimento.webp" alt="Etapa Movimento no celular"></td>
+<td><img src="public/lancamento/img/desktop-05-movimento.webp" alt="Etapa Movimento no computador"></td>
+<td><img src="public/lancamento/img/mobile-05-movimento.webp" alt="Etapa Movimento no celular"></td>
 </tr>
 <tr><td colspan="2"><b>3 · Movimento.</b> Medidas em milímetros, com teclado numérico no celular.</td></tr>
 <tr>
-<td><img src="docs/screenshots/desktop-06-palpacao.webp" alt="Etapa Palpação no computador"></td>
-<td><img src="docs/screenshots/mobile-06-palpacao.webp" alt="Etapa Palpação no celular"></td>
+<td><img src="public/lancamento/img/desktop-06-palpacao.webp" alt="Etapa Palpação no computador"></td>
+<td><img src="public/lancamento/img/mobile-06-palpacao.webp" alt="Etapa Palpação no celular"></td>
 </tr>
 <tr><td colspan="2"><b>4 · Palpação.</b> Sim/Não por estrutura e lado, com o atalho para marcar o restante como Não.</td></tr>
 <tr>
-<td><img src="docs/screenshots/desktop-07-mapa-ilustracao.webp" alt="Mapa da dor em ilustração no computador"></td>
-<td><img src="docs/screenshots/mobile-07-mapa-ilustracao.webp" alt="Mapa da dor em ilustração no celular"></td>
+<td><img src="public/lancamento/img/desktop-07-mapa-ilustracao.webp" alt="Mapa da dor em ilustração no computador"></td>
+<td><img src="public/lancamento/img/mobile-07-mapa-ilustracao.webp" alt="Mapa da dor em ilustração no celular"></td>
 </tr>
 <tr><td colspan="2"><b>5 · Mapa da dor (ilustração).</b> Toque no músculo para marcar. As miniaturas trocam a vista e contam as marcações.</td></tr>
 <tr>
-<td><img src="docs/screenshots/desktop-08-mapa-3d.webp" alt="Mapa da dor em 3D no computador"></td>
-<td><img src="docs/screenshots/mobile-08-mapa-3d.webp" alt="Mapa da dor em 3D no celular"></td>
+<td><img src="public/lancamento/img/desktop-08-mapa-3d.webp" alt="Mapa da dor em 3D no computador"></td>
+<td><img src="public/lancamento/img/mobile-08-mapa-3d.webp" alt="Mapa da dor em 3D no celular"></td>
 </tr>
 <tr><td colspan="2"><b>5 · Mapa da dor (3D).</b> Cabeça que gira 360°, com camadas de ossos e músculos.</td></tr>
 <tr>
-<td><img src="docs/screenshots/desktop-09-habitos.webp" alt="Etapa Hábitos orais no computador"></td>
-<td><img src="docs/screenshots/mobile-09-habitos.webp" alt="Etapa Hábitos orais no celular"></td>
+<td><img src="public/lancamento/img/desktop-09-habitos.webp" alt="Etapa Hábitos orais no computador"></td>
+<td><img src="public/lancamento/img/mobile-09-habitos.webp" alt="Etapa Hábitos orais no celular"></td>
 </tr>
 <tr><td colspan="2"><b>6 · Hábitos orais.</b> Escalas de frequência com toque grande, uma pergunta por linha.</td></tr>
 <tr>
-<td><img src="docs/screenshots/desktop-10-revisao.webp" alt="Etapa Revisão no computador"></td>
-<td><img src="docs/screenshots/mobile-10-revisao.webp" alt="Etapa Revisão no celular"></td>
+<td><img src="public/lancamento/img/desktop-10-revisao.webp" alt="Etapa Revisão no computador"></td>
+<td><img src="public/lancamento/img/mobile-10-revisao.webp" alt="Etapa Revisão no celular"></td>
 </tr>
 <tr><td colspan="2"><b>7 · Revisão.</b> Resumo de cada etapa, com status e atalho para editar.</td></tr>
 </table>
@@ -233,6 +233,7 @@ Requisitos: Node 24+, Rust (apps de computador), Android Studio com SDK 37 e JDK
 | `src-tauri/` | App de computador (Rust): login OAuth com PKCE, token no cofre do sistema, impressão, atualização |
 | `android/`, `ios/` | Projetos nativos do Capacitor |
 | `tools/` | Geradores: modelo 3D, ilustrações, ícones e capturas do README |
+| `public/lancamento/` | Página de lançamento (HTML/CSS/JS puros, sem dependências) e as capturas de tela |
 </details>
 
 <details>
@@ -277,7 +278,7 @@ As chaves de assinatura (Android e atualizações do computador) ficam nos segre
 | `node tools/build-anatomy.mjs <pasta-fbx>` | `src/anatomy/cabeca-pescoco.glb` a partir dos FBX do Z-Anatomy |
 | `node tools/render-2d.mjs` | As 6 vistas em `src/anatomy/2d/` (imagem `.webp` + mapa de toque `-id.png`) |
 | `node tools/brand.mjs` | Símbolo da marca (`src/ui/brand-glyph.js`) e SVGs em `public/assets/` |
-| `node tools/screenshots.mjs` | As capturas e a capa deste README em `docs/screenshots/` |
+| `node tools/screenshots.mjs` | As capturas e a capa deste README em `public/lancamento/img/` |
 
 Os comandos de ilustração e de capturas precisam do `npm run dev` rodando e do Google Chrome instalado.
 </details>

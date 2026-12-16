@@ -155,7 +155,18 @@ jobs:
         run: |
           mkdir out && cd out
           gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
-          rm -f SHA256SUMS.txt
+          rm -f SHA256SUMS.txt Form-ATM-mac.dmg Form-ATM-windows-* Form-ATM-linux.* Form-ATM-android.apk
+          # Cópias com nome fixo: a página de lançamento baixa direto de
+          # releases/latest/download/<nome>, que sempre aponta para a versão mais recente.
+          cp *.dmg Form-ATM-mac.dmg
+          cp *-setup.exe Form-ATM-windows-setup.exe
+          cp *.msi Form-ATM-windows.msi
+          cp *.AppImage Form-ATM-linux.AppImage
+          cp *.deb Form-ATM-linux.deb
+          cp *.rpm Form-ATM-linux.rpm
+          cp *-android.apk Form-ATM-android.apk
+          gh release upload "$GITHUB_REF_NAME" Form-ATM-mac.dmg Form-ATM-windows-setup.exe Form-ATM-windows.msi \
+            Form-ATM-linux.AppImage Form-ATM-linux.deb Form-ATM-linux.rpm Form-ATM-android.apk --clobber --repo "$GITHUB_REPOSITORY"
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
