@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createInitialState, getAtPath, getProgress, setAtPath, stageDone, sleepItems, awakeItems, normalizeState } from '../src/core.js';
+
+test('assessment starts empty and contains every OBC item', () => {
+  const state = createInitialState();
+  assert.equal(state.identity.name, '');
+  assert.equal(sleepItems.length, 2);
+  assert.equal(awakeItems.length, 19);
+  assert.equal(Object.keys(state.habits.awake).length, 19);
+});
+
+test('nested update helper writes and reads model values', () => {
+  const state = createInitialState();
+  setAtPath(state, 'identity.name', 'Paciente teste');
+  assert.equal(getAtPath(state, 'identity.name'), 'Paciente teste');
+});
+
+test('progress increases as answered values are added and remains bounded', () => {
+  const state = createInitialState();
+  const start = getProgress(state);
+  state.identity.name = 'Paciente teste';
+  state.symptoms.headache.right = ['Nenhum'];
+  const next = getProgress(state);
+  assert.ok(next.answered > start.answered);
+  assert.ok(next.percent >= 0 && next.percent <= 100);
+});
+
+test('stage completion follows required identification fields', () => {
+  const state = createInitialState();
+  assert.equal(stageDone(state, 'patient'), false);
+  state.identity.name = 'Paciente teste';
+  state.identity.age = '38';
+  assert.equal(stageDone(state, 'patient'), true);
+});
+
+test('normalizeState keeps saved answers and fills fields added later', async () => {
+  const { normalizeState } = await import('../src/core.js');
+  const restored = normalizeState({ version: 1, identity: { name: 'Ana' }, habits: { awake: { 3: '2' } } });
+  assert.equal(restored.identity.name, 'Ana');
+  assert.equal(restored.habits.awake[3], '2');
+  assert.equal(restored.habits.awake[21], '');
+  assert.ok(restored.meta.id);
+  assert.deepEqual(restored.painMap.locations, []);
+});
+
+test('normalizeState rejects unknown formats', async () => {
+  const { normalizeState } = await import('../src/core.js');
+  assert.equal(normalizeState({ version: 99, identity: { name: 'X' } }).identity.name, '');
+  assert.equal(normalizeState(null).identity.name, '');
+});
+
+test('fileNameFor builds a readable, safe Drive file name', async () => {
+  const { fileNameFor } = await import('../src/core.js');
+  const state = createInitialState();
+  state.identity.name = '  Maria / da: Silva ';
+  state.identity.date = '2026-12-15';
+  assert.equal(fileNameFor(state), 'Maria da Silva — 2026-12-15.json');
+});
+
+test('rótulos das estruturas 3D', async () => {
+  const { structureLabel, STRUCTURES_3D } = await import('../src/anatomy/structures.js');
+  assert.equal(structureLabel('masseter_r'), 'Masseter — direito');
+  assert.equal(structureLabel('atm_l'), 'ATM (disco e cápsula) — esquerdo');
+  assert.ok(STRUCTURES_3D.length >= 10);
+});
+
+test('estado antigo sem structures continua válido', () => {
+  const s = normalizeState({ version: 1, painMap: { locations: ['tmj-r'] } });
+  assert.deepEqual(s.painMap.structures, []);
+});

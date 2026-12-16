@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Form ATM</string>
+    <string name="title_activity_main">Form ATM</string>
+    <string name="package_name">app.formatm</string>
+    <string name="custom_url_scheme">app.formatm</string>
+</resources>
