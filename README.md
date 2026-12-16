@@ -37,6 +37,7 @@ As fichas ficam no **Google Drive da própria profissional** e saem prontas em *
 - [Página de lançamento](#página-de-lançamento)
 - [Baixar](#baixar)
 - [Atualizações automáticas](#atualizações-automáticas)
+- [Novidades da 1.0.2](#novidades-da-102)
 - [Novidades da 1.0.1](#novidades-da-101)
 - [Funcionalidades](#funcionalidades)
 - [Idiomas](#idiomas)
@@ -121,12 +122,21 @@ Quem já usa o app recebe as versões novas sem procurar nada:
 
 As atualizações do computador são **assinadas** com a chave do projeto: o app recusa qualquer pacote que não tenha vindo daqui. As fichas ficam no Google Drive e não são afetadas.
 
+## Novidades da 1.0.2
+
+| | Novidade |
+|---|---|
+| 🌍 | **30 idiomas**, do português ao japonês, com a terminologia clínica de cada um e busca no seletor |
+| ↔️ | **Árabe e hebraico** da direita para a esquerda: a tela inteira se espelha |
+| 🦴 | **ATM dividida em disco e cápsula** no mapa da dor, nos dois lados, em 2D e 3D. Fichas antigas com a “ATM” marcada abrem com os dois marcados |
+| 🎨 | **Cores do disco e da cápsula corrigidas**: só o lado tocado fica laranja |
+
 ## Novidades da 1.0.1
 
 | | Novidade |
 |---|---|
 | 📄 | **Exportar PDF** no lugar do *Exportar JSON*: a ficha inteira em A4, igual à impressa, para salvar ou compartilhar |
-| 🌍 | **Seletor de idioma** em *Conta → Idioma* e na tela de login: 30 idiomas, cada um no próprio nome, com busca e suporte a escrita da direita para a esquerda |
+| 🌍 | **Seletor de idioma** em *Conta → Idioma* e na tela de login: português do Brasil e de Portugal, inglês e espanhol |
 | 🟠 | **Cabeça 3D** marca o músculo no mesmo laranja da ilustração 2D |
 | 📋 | **Questionário OBC** em pt-BR com a redação brasileira (o texto europeu ficou no pt-PT) |
 
@@ -396,7 +406,7 @@ Tudo no **mesmo projeto** do Google Cloud, para que uma ficha criada no celular 
 1. Mude a versão em **um lugar só**, o `package.json`. Android e computador leem dali.
 2. Faça o commit e crie a tag:
    ```bash
-   git tag -a v1.0.1 -m "Form ATM 1.0.1" && git push origin v1.0.1
+   git tag -a v1.0.2 -m "Form ATM 1.0.2" && git push origin v1.0.2
    ```
 3. O GitHub Actions (`.github/workflows/release.yml`) audita as dependências, compila tudo e cria um **release em rascunho** com:
    - os instaladores: `.dmg` (Mac universal), `-setup.exe` e `.msi` (Windows), `.AppImage`, `.deb` e `.rpm` (Linux), `.apk` e `.aab` (Android), `.zip` (web);

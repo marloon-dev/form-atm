@@ -2,6 +2,14 @@
 
 Ficha de avaliação da ATM e hábitos orais. As fichas ficam no **seu Google Drive**; o app não tem servidor.
 
+### Novidades da 1.0.2
+- **30 idiomas**, do português ao japonês, com a terminologia clínica de cada um e busca no seletor (*Conta → Idioma*).
+- **Árabe e hebraico** da direita para a esquerda: a tela inteira se espelha.
+- **ATM dividida em disco e cápsula** no mapa da dor, nos dois lados, em 2D e 3D. Fichas antigas com a “ATM” marcada abrem com os dois marcados.
+- **Cores do disco e da cápsula corrigidas**: só o lado tocado fica laranja.
+
+> Traduções além do pt-BR ainda aguardam revisão clínica de profissionais nativos.
+
 ### Qual baixar
 | Aparelho | Arquivo |
 |---|---|

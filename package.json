@@ -1,6 +1,6 @@
 {
   "name": "form-atm",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "Form ATM — ficha de avaliação da ATM e hábitos orais, com as fichas salvas no Google Drive da profissional",
