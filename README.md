@@ -37,6 +37,7 @@ As fichas ficam no **Google Drive da própria profissional** e saem prontas em *
 - [Página de lançamento](#página-de-lançamento)
 - [Baixar](#baixar)
 - [Atualizações automáticas](#atualizações-automáticas)
+- [Novidades da 1.0.4](#novidades-da-104)
 - [Novidades da 1.0.3](#novidades-da-103)
 - [Novidades da 1.0.2](#novidades-da-102)
 - [Novidades da 1.0.1](#novidades-da-101)
@@ -122,6 +123,16 @@ Quem já usa o app recebe as versões novas sem procurar nada:
 | **Android** | Aparece o aviso; em *Baixar atualização*, o APK novo instala por cima, mantendo os dados |
 
 As atualizações do computador são **assinadas** com a chave do projeto: o app recusa qualquer pacote que não tenha vindo daqui. As fichas ficam no Google Drive e não são afetadas.
+
+## Novidades da 1.0.4
+
+| | Novidade |
+|---|---|
+| 🪪 | **Dados pessoais completos:** data de nascimento (a idade é calculada sozinha), sexo, profissão e contato |
+| 🌍 | **Contato com código do país:** bandeira e DDI de todos os países, com Portugal (+351) já selecionado |
+| 🦴 | **Mapa da dor:** a mandíbula aparece inteira nas vistas profundas |
+| 🏷️ | **Mapa da dor:** os nomes das marcações não ficam mais um por cima do outro |
+| 🖨️ | **Ficha impressa e PDF** sem os campos de assinatura |
 
 ## Novidades da 1.0.3
 
@@ -413,7 +424,7 @@ Tudo no **mesmo projeto** do Google Cloud, para que uma ficha criada no celular 
 1. Mude a versão em **um lugar só**, o `package.json`. Android e computador leem dali.
 2. Faça o commit e crie a tag:
    ```bash
-   git tag -a v1.0.3 -m "Form ATM 1.0.3" && git push origin v1.0.3
+   git tag -a v1.0.4 -m "Form ATM 1.0.4" && git push origin v1.0.4
    ```
 3. O GitHub Actions (`.github/workflows/release.yml`) audita as dependências, compila tudo e cria um **release em rascunho** com:
    - os instaladores: `.dmg` (Mac universal), `-setup.exe` e `.msi` (Windows), `.AppImage`, `.deb` e `.rpm` (Linux), `.apk` e `.aab` (Android), `.zip` (web);

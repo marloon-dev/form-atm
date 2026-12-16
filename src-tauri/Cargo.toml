@@ -1,6 +1,6 @@
 [package]
 name = "form-atm"
-version = "1.0.3"
+version = "1.0.4"
 description = "Form ATM — ficha de avaliação da ATM (app de computador)"
 edition = "2021"
 publish = false

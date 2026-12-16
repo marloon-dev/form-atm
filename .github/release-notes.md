@@ -2,11 +2,13 @@
 
 Ficha de avaliação da ATM e hábitos orais. As fichas ficam no **seu Google Drive**; o app não tem servidor.
 
-### Novidades da 1.0.3
-- **Hábitos orais:** ao responder uma pergunta, a tela não volta mais ao topo (acontecia no iPhone, no Mac e em outros aparelhos com Safari/WebKit).
-- Nas demais escolhas da ficha, a posição da tela também é mantida.
+### Novidades da 1.0.4
+- **Dados pessoais completos:** data de nascimento (a idade é calculada sozinha), sexo, profissão e contato.
+- **Contato com código do país:** bandeira e DDI de todos os países, com Portugal (+351) já selecionado.
+- **Mapa da dor:** a mandíbula aparece inteira nas vistas profundas, e os nomes das marcações não ficam mais um por cima do outro.
+- **Ficha impressa e PDF** sem os campos de assinatura.
 
-A 1.0.2 trouxe 30 idiomas, suporte a árabe e hebraico e a ATM dividida em disco e cápsula no mapa da dor.
+A 1.0.3 corrigiu a tela de hábitos orais, que voltava ao topo ao responder.
 
 ### Qual baixar
 | Aparelho | Arquivo |
