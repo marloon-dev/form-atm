@@ -37,6 +37,7 @@ As fichas ficam no **Google Drive da própria profissional** e saem prontas em *
 - [Página de lançamento](#página-de-lançamento)
 - [Baixar](#baixar)
 - [Atualizações automáticas](#atualizações-automáticas)
+- [Novidades da 1.0.3](#novidades-da-103)
 - [Novidades da 1.0.2](#novidades-da-102)
 - [Novidades da 1.0.1](#novidades-da-101)
 - [Funcionalidades](#funcionalidades)
@@ -121,6 +122,12 @@ Quem já usa o app recebe as versões novas sem procurar nada:
 | **Android** | Aparece o aviso; em *Baixar atualização*, o APK novo instala por cima, mantendo os dados |
 
 As atualizações do computador são **assinadas** com a chave do projeto: o app recusa qualquer pacote que não tenha vindo daqui. As fichas ficam no Google Drive e não são afetadas.
+
+## Novidades da 1.0.3
+
+| | Novidade |
+|---|---|
+| 🐞 | **Hábitos orais:** ao responder uma pergunta, a tela não volta mais ao topo (acontecia no iPhone, no Mac e em outros aparelhos com Safari/WebKit) |
 
 ## Novidades da 1.0.2
 
@@ -406,7 +413,7 @@ Tudo no **mesmo projeto** do Google Cloud, para que uma ficha criada no celular 
 1. Mude a versão em **um lugar só**, o `package.json`. Android e computador leem dali.
 2. Faça o commit e crie a tag:
    ```bash
-   git tag -a v1.0.2 -m "Form ATM 1.0.2" && git push origin v1.0.2
+   git tag -a v1.0.3 -m "Form ATM 1.0.3" && git push origin v1.0.3
    ```
 3. O GitHub Actions (`.github/workflows/release.yml`) audita as dependências, compila tudo e cria um **release em rascunho** com:
    - os instaladores: `.dmg` (Mac universal), `-setup.exe` e `.msi` (Windows), `.AppImage`, `.deb` e `.rpm` (Linux), `.apk` e `.aab` (Android), `.zip` (web);
