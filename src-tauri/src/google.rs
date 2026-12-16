@@ -140,7 +140,8 @@ pub async fn google_sign_in(app: tauri::AppHandle, client_id: String, client_sec
     ])
     .await?;
     if let Some(refresh) = &tokens.refresh_token {
-        keychain()?.set_password(refresh).map_err(|e| e.to_string())?;
+        // Sem cofre de senhas (ex.: Linux sem Secret Service) o login funciona, só não é lembrado.
+        if let Ok(entry) = keychain() { let _ = entry.set_password(refresh); }
     }
     Ok(tokens)
 }

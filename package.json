@@ -1,6 +1,6 @@
 {
   "name": "form-atm",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Form ATM — ficha de avaliação da ATM e hábitos orais, com as fichas salvas no Google Drive da profissional",
@@ -22,6 +22,8 @@
     "@capgo/capacitor-printer": "^9.0.1",
     "@capgo/capacitor-social-login": "^9.0.3",
     "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
     "three": "^0.187.0"
   },
   "devDependencies": {

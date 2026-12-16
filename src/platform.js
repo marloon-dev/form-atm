@@ -7,7 +7,7 @@ export function isNative() {
   return Capacitor.isNativePlatform();
 }
 export function platformName() {
-  if (isTauri()) return 'macos';
+  if (isTauri()) return 'desktop'; // Mac, Windows e Linux (Tauri)
   if (isNative()) return Capacitor.getPlatform(); // 'ios' | 'android'
   return 'web';
 }

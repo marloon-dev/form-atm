@@ -693,6 +693,14 @@ input[type="number"].input { font-variant-numeric: tabular-nums; }
 .toast .icon { color: #8fe0cb; }
 .toast--error .icon { color: #ffb4a3; }
 
+/* ---------- aviso de nova versão ---------- */
+.update-banner { position: fixed; z-index: 70; right: max(var(--s5), env(safe-area-inset-right)); bottom: max(var(--s5), env(safe-area-inset-bottom)); width: min(400px, calc(100vw - 32px)); display: grid; gap: var(--s3); padding: var(--s4); border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--teal-200); box-shadow: var(--shadow-lg); animation: toastIn .2s ease; }
+.update-banner__text { display: grid; gap: 2px; font-size: var(--fs-sm); color: var(--ink-2); }
+.update-banner__text strong { color: var(--teal-700); font-size: var(--fs-base, 0.9375rem); }
+.update-banner__actions { display: flex; justify-content: flex-end; gap: var(--s2); }
+@media (max-width: 899px) { .update-banner { left: 50%; right: auto; translate: -50% 0; bottom: calc(var(--tabbar) + 16px + env(safe-area-inset-bottom)); } }
+@media print { .update-banner { display: none !important; } }
+
 /* ---------- telas muito largas ---------- */
 @media (min-width: 1800px) { :root { --content-max: 1280px; } }
 

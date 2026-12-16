@@ -10,7 +10,7 @@ async function load() {
     if (demo.isDemo()) return (impl = demo.auth);
   }
   const p = platformName();
-  impl = p === 'macos' ? await import('./tauri.js')
+  impl = p === 'desktop' ? await import('./tauri.js')
     : p === 'web' ? await import('./web.js')
     : await import('./native.js');
   return impl;

@@ -14,3 +14,4 @@ if (platformName() === 'web' && import.meta.env.PROD) {
 }
 
 import('./app.js');
+import('./update.js').then((m) => m.checkForUpdates());

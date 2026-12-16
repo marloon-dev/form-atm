@@ -1,0 +1,25 @@
+## Form ATM
+
+Ficha de avaliação da ATM e hábitos orais. As fichas ficam no **seu Google Drive**; o app não tem servidor.
+
+### Qual baixar
+| Aparelho | Arquivo |
+|---|---|
+| **Navegador (qualquer aparelho)** | Abra https://marloon-dev.github.io/form-atm/ — no celular, use "Adicionar à tela inicial" |
+| **Android** | `Form-ATM-…-android.apk` |
+| **Mac** (Apple Silicon e Intel) | `.dmg` |
+| **Windows** | `.msi` ou `-setup.exe` |
+| **Linux** | `.AppImage` (qualquer distribuição) ou `.deb` (Ubuntu/Debian) |
+| **iPhone / iPad** | Pelo navegador (Safari → Compartilhar → Adicionar à Tela de Início) |
+
+### Primeira abertura
+- **Android:** permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos.
+- **Mac:** clique com o botão direito no app → **Abrir** → **Abrir** (o app ainda não é assinado pela Apple).
+- **Windows:** se aparecer "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**.
+- **Linux (.AppImage):** dê permissão de execução (`chmod +x`) e abra.
+
+### Atualizações
+Quem já tem o app recebe as próximas versões assim:
+- **Computador (Mac, Windows, Linux .AppImage):** o app avisa e se atualiza sozinho ao clicar em "Atualizar agora".
+- **Android:** o app avisa e baixa o APK novo, que instala por cima mantendo os dados.
+- **Navegador:** atualiza sozinho ao abrir.

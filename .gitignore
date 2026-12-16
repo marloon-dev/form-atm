@@ -5,3 +5,8 @@ dev-dist/
 .DS_Store
 src-tauri/target/
 src-tauri/gen/
+
+# Chaves de assinatura nunca vão para o repositório
+*.p12
+*.jks
+*.keystore

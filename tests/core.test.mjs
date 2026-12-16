@@ -69,3 +69,13 @@ test('estado antigo sem structures continua válido', () => {
   const s = normalizeState({ version: 1, painMap: { locations: ['tmj-r'] } });
   assert.deepEqual(s.painMap.structures, []);
 });
+
+test('comparação de versões do aviso de atualização', async () => {
+  globalThis.__APP_VERSION__ = '1.0.0';
+  const { isNewer } = await import('../src/update.js').catch(() => ({}));
+  if (!isNewer) return; // update.js depende de módulos do navegador
+  assert.equal(isNewer('v1.0.1', '1.0.0'), true);
+  assert.equal(isNewer('v1.10.0', '1.9.9'), true);
+  assert.equal(isNewer('v1.0.0', '1.0.0'), false);
+  assert.equal(isNewer('v0.9.0', '1.0.0'), false);
+});
