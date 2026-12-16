@@ -1,15 +1,15 @@
 // Ilustrações 2D do mapa da dor: imagem anatômica + mapa de ids (gerados por tools/render-2d.mjs).
 // Sem WebGL: funciona em qualquer aparelho e também gera as imagens da ficha impressa.
-import { VIEWS_2D, ID_STEP, IMAGE_SIZE } from './views.js';
+import { VIEWS_2D, ID_STEP, IMAGE_SIZE, PAIN_RGB, HOVER_RGB, OUTLINE_RGB } from './views.js';
 import KEYS from './2d/keys.json';
 
 const { width: W, height: H } = IMAGE_SIZE;
 const URLS = import.meta.glob('./2d/*.{webp,png}', { eager: true, query: '?url', import: 'default' });
 const MIN_VISIBLE = 250; // pixels para considerar a estrutura visível numa vista
 
-const SELECTED = [255, 112, 72];
-const HOVER = [255, 196, 170];
-const OUTLINE = [176, 52, 30];
+const SELECTED = PAIN_RGB;
+const HOVER = HOVER_RGB;
+const OUTLINE = OUTLINE_RGB;
 
 export const imageUrl = (id) => URLS[`./2d/${id}.webp`];
 

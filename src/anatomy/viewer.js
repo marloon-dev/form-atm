@@ -8,6 +8,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { structureLabel } from './structures.js';
+import { PAIN_RGB, HOVER_RGB, rgbHex } from './views.js';
 
 import MODEL_URL from './cabeca-pescoco.glb?url';
 
@@ -16,8 +17,11 @@ export const COLORS = {
   teeth: 0xf7f4ec,
   muscle: 0xb4554b,
   joint: 0x5f9fc4,
-  selected: 0xff7a59,
-  hover: 0xffb199,
+  selected: rgbHex(PAIN_RGB), // mesma cor da ilustração 2D (#FF7048)
+  // Base do material marcado: mais escura que PAIN_RGB porque a luz da cena clareia;
+  // na tela o resultado fica igual ao laranja da ilustração.
+  selectedBase: 0xe8461e,
+  hover: rgbHex(HOVER_RGB),
 };
 
 let modelPromise;
@@ -99,6 +103,7 @@ export class AnatomyViewer {
       o.userData = { ...info };
       o.material = makeMaterial(info.kind);
       o.userData.baseColor = o.material.color.getHex();
+      o.userData.baseSheen = o.material.sheen;
       if (info.kind === 'muscle' || info.kind === 'joint') this.pickables.push(o);
     });
     this.model = model;
@@ -216,8 +221,13 @@ export class AnatomyViewer {
       const key = o.name;
       const on = this.selected.has(key);
       const hover = this.hovered === key;
-      o.material.color.setHex(on ? COLORS.selected : hover ? COLORS.hover : o.userData.baseColor);
-      o.material.emissive.setHex(on ? 0x5a1a0c : hover ? 0x2a0f08 : 0x000000);
+      const m = o.material;
+      m.color.setHex(on ? COLORS.selectedBase : hover ? COLORS.hover : o.userData.baseColor);
+      // Brilho próprio na mesma cor: o laranja continua vivo mesmo no lado da sombra e com o
+      // tratamento de luz da cena, igual ao músculo marcado na ilustração.
+      m.emissive.setHex(on ? COLORS.selected : hover ? COLORS.hover : 0x000000);
+      m.emissiveIntensity = on ? 0.1 : hover ? 0.08 : 0;
+      m.sheen = on ? 0 : o.userData.baseSheen ?? 0; // sem o reflexo rosado do músculo comum
     }
     this.requestRender();
   }
