@@ -7,14 +7,14 @@
 ### Avaliação da ATM completa, do consultório ao fichário.
 
 Ficha clínica de ATM e hábitos orais em **7 etapas**, com **mapa da dor anatômico em 2D e 3D**.<br>
-As fichas ficam no **Google Drive da própria profissional** e saem prontas em **A4 e PDF**, em **4 idiomas**. Gratuito e sem servidor.
+As fichas ficam no **Google Drive da própria profissional** e saem prontas em **A4 e PDF**, em **30 idiomas**. Gratuito e sem servidor.
 
 [![Versão](https://img.shields.io/github/v/release/marloon-dev/form-atm?label=vers%C3%A3o&color=187c78&style=flat-square)](https://github.com/marloon-dev/form-atm/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/marloon-dev/form-atm/total?label=downloads&color=0b5552&style=flat-square)](https://github.com/marloon-dev/form-atm/releases)
 [![Site](https://img.shields.io/badge/site-no%20ar-187c78?style=flat-square&logo=googlechrome&logoColor=white)](https://marloon-dev.github.io/form-atm/lancamento/)
 ![Plataformas](https://img.shields.io/badge/Web%20%C2%B7%20Android%20%C2%B7%20Mac%20%C2%B7%20Windows%20%C2%B7%20Linux-1b3042?style=flat-square)
 ![Dados](https://img.shields.io/badge/dados-no%20seu%20Google%20Drive-0b5552?style=flat-square&logo=googledrive&logoColor=white)
-![Idiomas](https://img.shields.io/badge/idiomas-pt--BR%20%C2%B7%20pt--PT%20%C2%B7%20EN%20%C2%B7%20ES-7458a6?style=flat-square)
+![Idiomas](https://img.shields.io/badge/idiomas-30-7458a6?style=flat-square)
 
 <br>
 
@@ -59,7 +59,7 @@ As fichas ficam no **Google Drive da própria profissional** e saem prontas em *
 <tr>
 <td valign="top"><h3>🖨️ Imprima ou envie em PDF</h3>Cada ficha sai em A4, com as ilustrações das regiões de dor marcadas, no papel ou em PDF.</td>
 <td valign="top"><h3>📶 Funciona sem internet</h3>O rascunho fica no aparelho e sobe para o Drive sozinho quando a conexão volta.</td>
-<td valign="top"><h3>🌍 Qualquer aparelho e idioma</h3>Comece no celular e termine no computador, em português, inglês ou espanhol.</td>
+<td valign="top"><h3>🌍 Qualquer aparelho e idioma</h3>Comece no celular e termine no computador, em 30 idiomas, do português ao japonês, inclusive árabe e hebraico.</td>
 </tr>
 </table>
 
@@ -126,7 +126,7 @@ As atualizações do computador são **assinadas** com a chave do projeto: o app
 | | Novidade |
 |---|---|
 | 📄 | **Exportar PDF** no lugar do *Exportar JSON*: a ficha inteira em A4, igual à impressa, para salvar ou compartilhar |
-| 🌍 | **Seletor de idioma** em *Conta → Idioma* e na tela de login: português do Brasil e de Portugal, inglês e espanhol |
+| 🌍 | **Seletor de idioma** em *Conta → Idioma* e na tela de login: 30 idiomas, cada um no próprio nome, com busca e suporte a escrita da direita para a esquerda |
 | 🟠 | **Cabeça 3D** marca o músculo no mesmo laranja da ilustração 2D |
 | 📋 | **Questionário OBC** em pt-BR com a redação brasileira (o texto europeu ficou no pt-PT) |
 
@@ -166,7 +166,8 @@ As atualizações do computador são **assinadas** com a chave do projeto: o app
 
 - **Ilustração**: 6 vistas de um modelo anatômico real: frente, direita, esquerda, trás e duas **profundas**, sem a mandíbula, para os pterigoideos e a ATM. Ao tocar no músculo, aparece um alfinete com o nome, e as miniaturas contam as marcações de cada vista.
 - **Cabeça 3D**: gire 360°, aproxime, ligue e desligue ossos e músculos e toque para marcar.
-- **10 estruturas por lado**: masseter, temporal, pterigoideo medial e lateral, ATM, supra-hióideos, ECOM, suboccipitais, trapézio superior e esplênio da cabeça.
+- **11 estruturas por lado**: masseter, temporal, pterigoideo medial e lateral, **disco articular** e **cápsula articular** da ATM, supra-hióideos, ECOM, suboccipitais, trapézio superior e esplênio da cabeça.
+- **Disco e cápsula separados**, nos dois lados, em 2D e 3D: o disco (azul-escuro) aparece por uma janela na cápsula (azul-claro), e cada um é marcado sozinho. Fichas antigas com a “ATM” marcada abrem com disco e cápsula marcados.
 - A **impressão e o PDF** trazem a lista das estruturas com dor e as ilustrações das vistas marcadas, no mesmo laranja da tela.
 </details>
 
@@ -179,13 +180,17 @@ As atualizações do computador são **assinadas** com a chave do projeto: o app
 | 🇬🇧 **English** | *TMJ*, *SCM*, *temporalis*, *splenius capitis*, *referred / spreading pain*, *uncorrected deviation* | Texto original do protocolo |
 | 🇪🇸 **Español** | *masetero*, *ECM*, *esplenio de la cabeza*, *chasquido*, *bloqueo articular*, *desviación no corregida* | Versão em espanhol |
 
+**Também disponíveis:** Français, Deutsch, Italiano, Nederlands, Polski, Svenska, Dansk, Norsk, Suomi, Čeština, Ελληνικά, Türkçe, Română, Magyar, Русский, Українська, العربية, עברית, हिन्दी, 中文（简体）, 中文（繁體）, 日本語, 한국어, Bahasa Indonesia, ไทย e Tiếng Việt.
+
 - **Escolha automática:** na primeira vez, o app usa o idioma do aparelho e escolhe o mais próximo (Portugal → pt-PT; Brasil, Angola e Moçambique → pt-BR; México → Español). Sem correspondência, fica em pt-BR.
 - **As fichas não mudam:** o Drive guarda códigos, não textos. Uma ficha preenchida em português abre, imprime e vira PDF em inglês sem alteração.
-- **Leve:** só o pt-BR vem junto com o app. Cada idioma tem cerca de 6 KB e só é baixado quando escolhido.
-- **Sem tradução literal:** cada idioma usa os termos dos prontuários e livros-texto locais. A meta é chegar a 30 idiomas, e cada arquivo registra a fonte do OBC e quem fez a revisão clínica.
+- **Leve:** só o pt-BR vem junto com o app. Cada idioma tem de 7 a 8 KB compactado e só é baixado quando escolhido.
+- **Da direita para a esquerda:** em árabe e hebraico a tela inteira se espelha, inclusive as setas de navegação.
+- **Plurais e datas de cada idioma:** “1 ficha / 2 fichas” segue as regras de cada língua (o árabe tem seis formas), e datas e números usam o formato local.
+- **Sem tradução literal:** cada idioma usa os termos dos prontuários e livros-texto locais, e cada arquivo registra a fonte do OBC e quem fez a revisão clínica.
 
 > [!IMPORTANT]
-> Textos clínicos traduzidos precisam de revisão de um profissional nativo antes do uso com pacientes. O OBC deve ser conferido com as versões validadas publicadas pelo consórcio INfORM (RDC-TMD International).
+> Textos clínicos traduzidos precisam de revisão de um profissional nativo antes do uso com pacientes. Por enquanto, nenhum idioma além do pt-BR passou por essa revisão (o campo `_meta.reviewedBy` está vazio em todos). O OBC deve ser conferido com as versões validadas publicadas pelo consórcio INfORM (RDC-TMD International).
 
 ## Tour pelas telas
 
@@ -354,7 +359,7 @@ Requisitos: Node 24+, Rust (apps de computador), Android Studio com SDK 37 e JDK
 | `src/drive.js` | Google Drive como banco: fichas (JSON) e perfil |
 | `src/print.js` | Ficha completa para impressão A4 |
 | `src/pdf.js` | Exportar PDF (jsPDF + html2canvas-pro): mesma ficha A4, entregue pelo *Salvar como* ou *Compartilhar* |
-| `src/i18n/` | Idiomas: `index.js` (`t()`, troca, datas e números), `languages.js` (os 30 previstos) e `locales/<código>.json` |
+| `src/i18n/` | Idiomas: `index.js` (`t()`, troca, datas e números), `languages.js` (os 30 idiomas) e `locales/<código>.json` |
 | `src/update.js` | Aviso e instalação de novas versões |
 | `src/auth/` | Login Google por plataforma: `web.js`, `native.js` (Android/iOS), `tauri.js` (computador) |
 | `src/anatomy/` | Mapa da dor: modelo 3D, ilustrações 2D e mapas de toque |

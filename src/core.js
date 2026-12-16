@@ -156,6 +156,11 @@ export function normalizeState(saved) {
   };
   const merged = merge(base, saved);
   if (!merged.meta.id) merged.meta.id = newId();
+  // Até a 1.0.1 a ATM era uma estrutura só ("ATM (disco e cápsula)"): vira disco + cápsula do mesmo lado.
+  const list = merged.painMap.structures;
+  if (Array.isArray(list) && list.some((k) => /^atm_[rl]$/.test(k))) {
+    merged.painMap.structures = [...new Set(list.flatMap((k) => (/^atm_[rl]$/.test(k) ? [`atmDisc_${k.slice(-1)}`, `atmCapsule_${k.slice(-1)}`] : [k])))];
+  }
   return merged;
 }
 

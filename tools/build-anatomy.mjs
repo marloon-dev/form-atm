@@ -99,8 +99,12 @@ for (const m of await load('SkeletalSystem100.fbx')) {
 console.log('Lendo articulações…');
 for (const m of await load('Joints100.fbx')) {
   if (!JOINT.includes(baseOf(m.name))) continue;
-  const side = sideOf(m.name);
-  add(`atm_${side}`, { kind: 'joint', group: 'atm', side }, bake(m));
+  // Lado pela posição, não pelo nome: no FBX o ligamento lateral vem com "r" e "l" trocados.
+  // (Neste modelo o lado direito do paciente fica no x negativo, como o disco e a cápsula "r".)
+  const side = box.setFromObject(m).getCenter(new THREE.Vector3()).x < 0 ? 'r' : 'l';
+  // Disco e cápsula são estruturas separadas na ficha; o ligamento lateral reforça a cápsula.
+  const group = baseOf(m.name) === JOINT[0] ? 'atmDisc' : 'atmCapsule';
+  add(`${group}_${side}`, { kind: 'joint', group, side }, bake(m));
 }
 console.log('Lendo músculos…');
 const lookup = new Map(Object.entries(MUSCLES).flatMap(([group, names]) => names.map((n) => [n, group])));

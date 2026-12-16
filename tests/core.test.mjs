@@ -61,7 +61,10 @@ test('fileNameFor builds a readable, safe Drive file name', async () => {
 test('rótulos das estruturas 3D', async () => {
   const { structureLabel, STRUCTURES_3D } = await import('../src/anatomy/structures.js');
   assert.equal(structureLabel('masseter_r'), 'Masseter — direito');
-  assert.equal(structureLabel('atm_l'), 'ATM (disco e cápsula) — esquerdo');
+  assert.equal(structureLabel('atm_l'), 'ATM (disco e cápsula) — esquerdo'); // fichas antigas
+  assert.equal(structureLabel('atmDisc_r'), 'Disco articular da ATM — direito');
+  assert.equal(structureLabel('atmCapsule_l'), 'Cápsula articular da ATM — esquerdo');
+  assert.ok(!STRUCTURES_3D.some((s) => s.group === 'atm'));
   assert.ok(STRUCTURES_3D.length >= 10);
 });
 
@@ -78,4 +81,12 @@ test('comparação de versões do aviso de atualização', async () => {
   assert.equal(isNewer('v1.10.0', '1.9.9'), true);
   assert.equal(isNewer('v1.0.0', '1.0.0'), false);
   assert.equal(isNewer('v0.9.0', '1.0.0'), false);
+});
+
+test('ficha antiga: ATM única vira disco + cápsula do mesmo lado', async () => {
+  const { normalizeState, createInitialState } = await import('../src/core.js');
+  const old = createInitialState();
+  old.painMap.structures = ['masseter_r', 'atm_r', 'atm_l', 'atmDisc_l'];
+  const s = normalizeState(JSON.parse(JSON.stringify(old)));
+  assert.deepEqual(s.painMap.structures, ['masseter_r', 'atmDisc_r', 'atmCapsule_r', 'atmDisc_l', 'atmCapsule_l']);
 });

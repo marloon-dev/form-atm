@@ -17,6 +17,8 @@ export const COLORS = {
   teeth: 0xf7f4ec,
   muscle: 0xb4554b,
   joint: 0x5f9fc4,
+  disc: 0x2f6f9e, // disco articular: azul escuro
+  capsule: 0x9fd0ea, // cápsula articular: azul claro
   selected: rgbHex(PAIN_RGB), // mesma cor da ilustração 2D (#FF7048)
   // Base do material marcado: mais escura que PAIN_RGB porque a luz da cena clareia;
   // na tela o resultado fica igual ao laranja da ilustração.
@@ -34,12 +36,23 @@ function loadModel() {
   return modelPromise;
 }
 
-export function makeMaterial(kind) {
+// Disco e cápsula são sólidos (sem transparência, que misturava as cores e deixava o outro lado
+// aparecer). O disco fica dentro da cápsula: ele é desenhado antes e marca o stencil, e a cápsula
+// não pinta por cima dele. Assim o disco aparece como uma "janela" na própria cápsula, igual ao
+// mapa de toque da ilustração 2D.
+export const ATM_ORDER = { atmDisc: 1, atmCapsule: 2 };
+const STENCIL = {
+  atmDisc: { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp },
+  atmCapsule: { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.KeepStencilOp },
+};
+export function makeMaterial(kind, group) {
+  if (group === 'atmDisc') return new THREE.MeshPhysicalMaterial({ color: COLORS.disc, roughness: 0.4, metalness: 0, ...STENCIL.atmDisc });
+  if (group === 'atmCapsule') return new THREE.MeshPhysicalMaterial({ color: COLORS.capsule, roughness: 0.45, metalness: 0, ...STENCIL.atmCapsule });
   const base = {
     bone: { color: COLORS.bone, roughness: 0.78, metalness: 0 },
     teeth: { color: COLORS.teeth, roughness: 0.35, metalness: 0 },
     muscle: { color: COLORS.muscle, roughness: 0.55, metalness: 0, sheen: 0.4, sheenColor: new THREE.Color(0xffc2b5) },
-    joint: { color: COLORS.joint, roughness: 0.4, metalness: 0, transparent: true, opacity: 0.85 },
+    joint: { color: COLORS.joint, roughness: 0.4, metalness: 0 },
   }[kind] || { color: 0xcccccc };
   return new THREE.MeshPhysicalMaterial(base);
 }
@@ -53,7 +66,7 @@ export class AnatomyViewer {
     this.pickables = [];
     this.hovered = null;
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -101,7 +114,8 @@ export class AnatomyViewer {
       if (!o.isMesh) return;
       const info = o.userData || {};
       o.userData = { ...info };
-      o.material = makeMaterial(info.kind);
+      o.material = makeMaterial(info.kind, info.group);
+      o.renderOrder = ATM_ORDER[info.group] || 0;
       o.userData.baseColor = o.material.color.getHex();
       o.userData.baseSheen = o.material.sheen;
       if (info.kind === 'muscle' || info.kind === 'joint') this.pickables.push(o);
@@ -237,7 +251,13 @@ export class AnatomyViewer {
     this.pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const visible = [...this.pickables, ...(this.layers.bone ? this.boneMeshes() : [])].filter((o) => o.visible);
-    const hit = this.raycaster.intersectObjects(visible, false)[0];
+    const hits = this.raycaster.intersectObjects(visible, false);
+    let hit = hits[0];
+    // A cápsula envolve o disco: tocar onde o disco aparece (a "janela") marca o disco.
+    if (hit?.object.userData.group === 'atmCapsule') {
+      const inner = hits.find((h) => h.object !== hit.object);
+      if (inner?.object.userData.group === 'atmDisc') hit = inner;
+    }
     // Osso na frente bloqueia o músculo de trás (como na anatomia real).
     return hit && this.pickables.includes(hit.object) ? hit.object.name : null;
   }

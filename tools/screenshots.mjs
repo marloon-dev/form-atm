@@ -45,7 +45,7 @@ const full = patient('Mariana Albuquerque', 34, '2026-12-15', (s) => {
     v[side] = { pain: on ? 'S' : 'N', referred: on && id === 'masseter' ? 'S' : 'N', spread: 'N' };
   }
   s.palpation.notes = 'Masseter com pontos-gatilho bilaterais.';
-  s.painMap.structures = ['masseter_r', 'masseter_l', 'temporalis_r', 'atm_r', 'pterygoidMedial_r', 'upperTrapezius_l'];
+  s.painMap.structures = ['masseter_r', 'masseter_l', 'temporalis_r', 'atmDisc_r', 'atmCapsule_r', 'pterygoidMedial_r', 'upperTrapezius_l'];
   s.painMap.notes = 'Dor mais intensa pela manhã.';
   s.habits.sleep = { 1: '3', 2: '2' };
   const awake = [3, 2, 3, 1, 0, 2, 0, 1, 2, 1, 0, 0, 3, 2, 1, 3, 0, 1, 2];

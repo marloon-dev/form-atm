@@ -30,7 +30,8 @@ const paths = {
 };
 
 export function icon(name, cls = '') {
-  return `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[name] || paths.info}</svg>`;
+  const flip = name === 'back' || name === 'next' ? ' icon-flip' : '';
+  return `<svg class="icon${flip} ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[name] || paths.info}</svg>`;
 }
 
 /** Símbolo do Form ATM: arcadas com setas de apertamento (desenho em tools/brand.mjs). */

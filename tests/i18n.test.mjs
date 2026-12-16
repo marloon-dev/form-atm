@@ -19,7 +19,7 @@ function flatten(obj, prefix = '', out = {}) {
   }
   return out;
 }
-const placeholders = (v) => [...JSON.stringify(v).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+const placeholders = (v) => [...new Set([...JSON.stringify(v).matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join(',');
 const tags = (v) => [...JSON.stringify(v).matchAll(/<\/?(\w+)/g)].map((m) => m[1]).sort().join(',');
 const flatBase = flatten(base);
 
