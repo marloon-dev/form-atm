@@ -23,3 +23,8 @@ Quem já tem o app recebe as próximas versões assim:
 - **Computador (Mac, Windows, Linux .AppImage):** o app avisa e se atualiza sozinho ao clicar em "Atualizar agora".
 - **Android:** o app avisa e baixa o APK novo, que instala por cima mantendo os dados.
 - **Navegador:** atualiza sozinho ao abrir.
+
+### Conferir se o arquivo é original
+Os instaladores de Mac e Windows ainda não têm assinatura paga da Apple/Microsoft. Para conferir que o arquivo baixado é exatamente o publicado aqui:
+- **Soma SHA-256:** compare com o `SHA256SUMS.txt` deste release (`shasum -a 256 arquivo` no Mac/Linux, `certutil -hashfile arquivo SHA256` no Windows).
+- **Atestado de origem:** `gh attestation verify arquivo --repo marloon-dev/form-atm` confirma que ele foi compilado pelo GitHub a partir do código deste repositório.

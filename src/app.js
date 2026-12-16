@@ -816,9 +816,22 @@ async function signIn() {
   catch (error) { busy = ''; render(); showToast(friendlyError(error), 'error'); }
 }
 async function signOut() {
-  const ok = await confirmDialog({ title: 'Sair da conta?', body: 'As fichas continuam no seu Google Drive. Para voltar, basta entrar de novo com a mesma conta.', confirmLabel: 'Sair' });
+  const ok = await confirmDialog({ title: 'Sair da conta?', body: 'As fichas continuam no seu Google Drive e nada fica guardado neste aparelho. Para voltar, basta entrar de novo com a mesma conta.', confirmLabel: 'Sair' });
   if (!ok) return;
   await flushPending();
+  // Dados de paciente não ficam no aparelho depois de sair (computador compartilhado, LGPD).
+  // Se algo não chegou ao Drive (sem internet, ficha sem nome), avisa antes de apagar.
+  if (syncStatus === 'dirty' || syncStatus === 'error' || syncStatus === 'offline') {
+    const discard = await confirmDialog({
+      title: 'Há alterações que não foram para o Drive',
+      body: 'A ficha atual ainda não foi salva no Google Drive. Ao sair, ela é apagada deste aparelho e essas alterações se perdem. Para não perder, cancele, confira a conexão e o nome do paciente, e salve antes de sair.',
+      confirmLabel: 'Sair e descartar', danger: true,
+    });
+    if (!discard) return;
+  }
+  clearTimeout(driveTimer);
+  localStorage.removeItem(draftKey());
+  localStorage.removeItem(profileKey());
   try { await auth.signOut(); } catch (error) { console.warn(error); }
   user = null; profile = null; forms = null; state = createInitialState(); view = 'login'; render();
 }
