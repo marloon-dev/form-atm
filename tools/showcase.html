@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Form ATM — capa do README</title>
+<!-- Composição usada por tools/screenshots.mjs para gerar docs/screenshots/capa.webp (1600×900). -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; }
+  body {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(900px 600px at 82% 18%, #d6ede9 0%, transparent 60%),
+      radial-gradient(700px 500px at 10% 100%, #e3eef3 0%, transparent 60%),
+      linear-gradient(135deg, #f6faf9, #eef5f4);
+    color: #1d2b36; position: relative;
+  }
+  .copy { position: absolute; left: 88px; top: 120px; width: 470px; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand img { width: 84px; height: 84px; filter: drop-shadow(0 10px 24px rgba(24,124,120,.28)); }
+  .brand b { font-size: 44px; letter-spacing: -0.02em; }
+  .brand small { display: block; font-size: 14px; letter-spacing: .22em; color: #187c78; font-weight: 700; margin-top: 4px; }
+  h1 { font-size: 40px; line-height: 1.12; letter-spacing: -0.025em; margin-top: 44px; color: #1b3042; }
+  h1 em { font-style: normal; color: #187c78; }
+  p.lead { font-size: 19px; line-height: 1.55; color: #3c505e; margin-top: 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  .chips span { font-size: 14px; font-weight: 600; color: #0b5552; background: #fff; border: 1px solid #a9d7cf; padding: 8px 14px; border-radius: 999px; box-shadow: 0 2px 6px rgba(27,48,66,.06); }
+
+  .browser { position: absolute; left: 620px; top: 110px; width: 900px; border-radius: 14px; overflow: hidden; background: #fff;
+    box-shadow: 0 40px 80px -20px rgba(27,48,66,.35), 0 0 0 1px rgba(27,48,66,.08); }
+  .bar { height: 38px; background: #eef2f4; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid #dde5ea; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; background: #f26b5b; } .bar i:nth-child(2) { background: #f6be4f; } .bar i:nth-child(3) { background: #5dc461; }
+  .bar u { text-decoration: none; margin-left: 18px; flex: 1; max-width: 420px; height: 24px; border-radius: 6px; background: #fff; border: 1px solid #dde5ea; font-size: 12px; color: #5f7181; display: flex; align-items: center; padding-left: 10px; }
+  .browser img { display: block; width: 100%; }
+
+  .phone { position: absolute; left: 1290px; top: 300px; width: 270px; padding: 10px; border-radius: 46px; background: #10202d;
+    box-shadow: 0 40px 70px -18px rgba(16,32,45,.55), inset 0 0 0 2px #2d4252; }
+  .phone img { display: block; width: 100%; border-radius: 37px; }
+  .phone::before { content: ""; position: absolute; top: 20px; left: 50%; translate: -50% 0; width: 82px; height: 24px; border-radius: 14px; background: #10202d; z-index: 2; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand"><img src="/assets/icon.svg" alt=""><div><b>Form ATM</b><small>SAÚDE OROFACIAL</small></div></div>
+    <h1>Avaliação da ATM <em>completa</em>, do consultório ao fichário.</h1>
+    <p class="lead">Ficha clínica em 7 etapas com mapa da dor anatômico em 2D e 3D. As fichas ficam no Google Drive da própria profissional e saem prontas em A4.</p>
+    <div class="chips"><span>Navegador</span><span>Android</span><span>Mac</span><span>Windows</span><span>Linux</span></div>
+  </div>
+  <div class="browser"><div class="bar"><i></i><i></i><i></i><u>marloon-dev.github.io/form-atm</u></div><img src="/docs/screenshots/desktop-07-mapa-ilustracao.webp" alt=""></div>
+  <div class="phone"><img src="/docs/screenshots/mobile-02-pacientes.webp" alt=""></div>
+  <script>
+    Promise.all([...document.images].map((i) => i.decode().catch(() => {}))).then(() => document.fonts.ready).then(() => { window.__ready = true; });
+  </script>
+</body>
+</html>
