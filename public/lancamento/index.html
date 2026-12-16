@@ -47,9 +47,9 @@
     <section class="hero">
       <div class="wrap hero-in">
         <div class="hero-copy">
-          <p class="kicker"><span class="dot" aria-hidden="true"></span> Versão <span data-version>1.0.0</span> disponível</p>
+          <p class="kicker"><span class="dot" aria-hidden="true"></span> Versão <span data-version>1.0.1</span> disponível</p>
           <h1>Avaliação da ATM <em>completa</em>, do consultório ao fichário.</h1>
-          <p class="lead">Ficha clínica em 7 etapas, mapa da dor anatômico em 2D e 3D e impressão pronta em A4. As fichas ficam no <strong>seu Google Drive</strong>, não no servidor de ninguém.</p>
+          <p class="lead">Ficha clínica em 7 etapas, mapa da dor anatômico em 2D e 3D, impressão em A4 e PDF, em português, inglês e espanhol. As fichas ficam no <strong>seu Google Drive</strong>, não no servidor de ninguém.</p>
           <div class="hero-ctas">
             <a class="btn btn-primary btn-lg" href="../">
               <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
@@ -110,8 +110,8 @@
           </li>
           <li class="feature">
             <span class="f-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg></span>
-            <h3>Impressão em A4</h3>
-            <p>A ficha completa sai pronta para o fichário, com as ilustrações das regiões de dor marcadas.</p>
+            <h3>Impressão e PDF</h3>
+            <p>A ficha completa sai em A4, com as ilustrações das regiões de dor marcadas. Imprima para o fichário ou exporte em PDF para enviar.</p>
           </li>
           <li class="feature">
             <span class="f-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01"/><path d="M3 3l18 18"/></svg></span>
@@ -120,8 +120,8 @@
           </li>
           <li class="feature">
             <span class="f-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="14" height="11" rx="2"/><rect x="16" y="8" width="6" height="12" rx="1.5"/><path d="M6 19h6"/></svg></span>
-            <h3>Em qualquer aparelho</h3>
-            <p>Comece no celular, termine no computador. Mesmo login e mesmas fichas no navegador, Android, Mac, Windows e Linux.</p>
+            <h3>Em qualquer aparelho e idioma</h3>
+            <p>Comece no celular, termine no computador: navegador, Android, Mac, Windows e Linux. Em português do Brasil e de Portugal, inglês e espanhol.</p>
           </li>
         </ul>
       </div>
@@ -146,7 +146,8 @@
             <button role="tab" id="tab-5" aria-controls="tour-panel" data-shot="07-mapa-ilustracao" data-title="5 · Mapa da dor" data-text="Toque no músculo para marcar. Seis vistas anatômicas, incluindo as profundas para pterigoideos e ATM.">Mapa da dor</button>
             <button role="tab" id="tab-6" aria-controls="tour-panel" data-shot="08-mapa-3d" data-title="5 · Mapa da dor em 3D" data-text="Gire a cabeça em 360°, aproxime, ligue e desligue ossos e músculos e toque para marcar.">Cabeça 3D</button>
             <button role="tab" id="tab-7" aria-controls="tour-panel" data-shot="09-habitos" data-title="6 · Hábitos orais" data-text="Checklist de comportamentos orais com escalas de frequência e toque grande, uma pergunta por linha.">Hábitos</button>
-            <button role="tab" id="tab-8" aria-controls="tour-panel" data-shot="10-revisao" data-title="7 · Revisão" data-text="Resumo de cada etapa com status e atalho para corrigir o que falta antes de imprimir.">Revisão</button>
+            <button role="tab" id="tab-8" aria-controls="tour-panel" data-shot="10-revisao" data-title="7 · Revisão" data-text="Resumo de cada etapa com status e atalho para corrigir o que falta, e os botões para imprimir, salvar e exportar em PDF.">Revisão</button>
+            <button role="tab" id="tab-9" aria-controls="tour-panel" data-shot="11-idiomas" data-title="Idioma" data-text="Em Conta → Idioma, troque o idioma do app. A tela, a ficha impressa e o PDF mudam na hora; as fichas salvas continuam iguais.">Idioma</button>
           </div>
 
           <div class="tour-panel" id="tour-panel" role="tabpanel" aria-labelledby="tab-0" tabindex="0">
@@ -184,6 +185,33 @@
         <figure class="split-art">
           <div class="phone phone--feature"><img src="img/mobile-07-mapa-ilustracao.webp" width="1170" height="2532" alt="Mapa da dor em ilustração no celular, com temporal, ATM, masseter e trapézio marcados" loading="lazy"></div>
           <div class="phone phone--feature phone--back"><img src="img/mobile-08-mapa-3d.webp" width="1170" height="2532" alt="Mapa da dor em 3D no celular" loading="lazy"></div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================= PDF E IDIOMAS ================= -->
+    <section class="section section--tint" id="pdf-idiomas" aria-labelledby="t-pdf">
+      <div class="wrap split split--wide">
+        <div class="split-copy">
+          <p class="eyebrow">Novo na versão 1.0.1</p>
+          <h2 id="t-pdf">A ficha em PDF, no seu idioma.</h2>
+          <p class="sub">Exporte a avaliação completa num PDF de A4, igual à ficha impressa, para mandar ao paciente, ao colega ou ao convênio. E use o app no idioma em que você atende.</p>
+          <ul class="checks">
+            <li><b>Exportar PDF</b> na revisão: no computador abre o <em>Salvar como</em>; no celular, o <em>Compartilhar</em> (Drive, Arquivos, WhatsApp, e-mail).</li>
+            <li>O PDF traz <b>todas as etapas</b>, as ilustrações do mapa da dor, os campos de assinatura e o número das páginas.</li>
+            <li><b>4 idiomas</b>, escolhidos em <em>Conta → Idioma</em>, com a terminologia clínica de cada um e o questionário OBC do protocolo DC/TMD.</li>
+            <li>Trocar o idioma muda a tela, a impressão e o PDF. <b>As fichas salvas não mudam</b>: uma ficha feita em português abre em inglês.</li>
+          </ul>
+          <ul class="langs" aria-label="Idiomas disponíveis">
+            <li lang="pt-BR">Português (Brasil)</li>
+            <li lang="pt-PT">Português (Portugal)</li>
+            <li lang="en">English</li>
+            <li lang="es">Español</li>
+            <li class="langs-soon">Mais idiomas em breve</li>
+          </ul>
+        </div>
+        <figure class="pdf-art">
+          <img src="img/ficha-pdf.webp" width="3456" height="2438" alt="As duas páginas da ficha em PDF: identificação, sintomas, movimentos e palpação na primeira; mapa da dor com ilustrações, hábitos orais e assinaturas na segunda" loading="lazy">
         </figure>
       </div>
     </section>
@@ -273,7 +301,7 @@
         <ol class="steps">
           <li><span class="step-n">1</span><h3>Entre com Google</h3><p>Use a conta onde quer guardar as fichas. Não há cadastro nem senha nova.</p></li>
           <li><span class="step-n">2</span><h3>Diga o seu nome</h3><p>Ele vai sozinho para o campo “Profissional responsável” de toda ficha nova.</p></li>
-          <li><span class="step-n">3</span><h3>Avalie e imprima</h3><p>Siga as 7 etapas; a ficha é salva no Drive enquanto você preenche e sai pronta em A4.</p></li>
+          <li><span class="step-n">3</span><h3>Avalie e compartilhe</h3><p>Siga as 7 etapas; a ficha é salva no Drive enquanto você preenche e sai pronta em A4, para imprimir ou exportar em PDF.</p></li>
         </ol>
       </div>
     </section>
@@ -289,6 +317,8 @@
           <details><summary>Quanto custa?</summary><p>Nada. O Form ATM é gratuito e não tem plano pago. Como as fichas ficam no seu Google Drive, também não há custo de servidor.</p></details>
           <details><summary>Onde ficam as fichas dos meus pacientes?</summary><p>Na pasta <b>“Form ATM”</b> do seu Google Drive, um arquivo por ficha. Você pode fazer backup, mover ou apagar como qualquer outro arquivo do Drive.</p></details>
           <details><summary>O app consegue ver os outros arquivos do meu Drive?</summary><p>Não. Ele usa a permissão mínima do Google (<code>drive.file</code>), que só dá acesso aos arquivos criados pelo próprio app.</p></details>
+          <details><summary>Consigo enviar a ficha em PDF?</summary><p>Sim. Na etapa <b>Revisão</b>, toque em <b>Exportar PDF</b>. No computador, escolha onde salvar; no celular, o app abre o <em>Compartilhar</em> para mandar por WhatsApp ou e-mail, ou salvar no Drive. O PDF é igual à ficha impressa, com as ilustrações do mapa da dor.</p></details>
+          <details><summary>Em quais idiomas o app funciona?</summary><p>Português do Brasil, português de Portugal, inglês e espanhol, com outros a caminho. O app começa no idioma do seu aparelho e você pode trocar em <b>Conta → Idioma</b>. A tela, a ficha impressa e o PDF mudam juntos; as fichas já salvas não são alteradas.</p></details>
           <details><summary>Funciona sem internet?</summary><p>Sim. Sem conexão, a ficha fica salva no aparelho e vai para o Drive sozinha quando a internet volta. O indicador no topo mostra o estado.</p></details>
           <details><summary>Posso usar no celular e no computador ao mesmo tempo?</summary><p>Sim. Entre com a mesma conta Google em cada aparelho: as fichas são as mesmas, porque estão no seu Drive.</p></details>
           <details><summary>Como recebo as novidades?</summary><p>No navegador, o app se atualiza sozinho. Nos apps instalados aparece o aviso <b>“Nova versão disponível”</b>: um clique no computador, ou baixar o APK novo no Android. As fichas não são afetadas.</p></details>

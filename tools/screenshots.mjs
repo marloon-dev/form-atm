@@ -144,6 +144,41 @@ try {
         await sleep(800);
       }
     }
+    // Conta → Idioma: a lista de idiomas.
+    await click('[data-action="account"]');
+    await sleep(700);
+    await click('[data-sheet-action="language"]');
+    await sleep(900);
+    await shot(`${kind}-11-idiomas`);
+    await js('document.querySelector("dialog[open]")?.close(); true');
+    await sleep(400);
+
+    // A ficha como sai no PDF: páginas 1 e 2 lado a lado (mesmo layout A4 do PDF e da impressão).
+    if (!vp.mobile) {
+      const ok = await js(`(async () => {
+        const { buildPrintBody, PRINT_CSS } = await import('/src/print.js');
+        const flat = await import('/src/anatomy/flat.js');
+        const draft = JSON.parse(localStorage.getItem('form-atm-draft-v1:demo@formatm.app'));
+        const marked = draft.painMap.structures || [];
+        const ids = ['front', 'right', 'left', 'back'];
+        if (marked.some((k) => /^pterygoid.*_r$/.test(k))) ids.push('deepRight');
+        if (marked.some((k) => /^pterygoid.*_l$/.test(k))) ids.push('deepLeft');
+        const images = await flat.printImages(marked, ids);
+        const tmp = document.createElement('div'); tmp.innerHTML = buildPrintBody(draft, { images });
+        const doc = tmp.querySelector('.p-doc'); const kids = [...doc.children];
+        const cut = kids.findIndex((el) => el.querySelector?.('.p-3d') || /4\./.test(el.querySelector?.('h2')?.textContent || ''));
+        const page = (els) => '<div class="pdf-page"><article class="p-doc">' + els.map((e) => e.outerHTML).join('') + '</article></div>';
+        document.body.innerHTML = '<style>' + PRINT_CSS.replace(/@page\{[^}]*\}/, '') + 'body{margin:0;background:#dfe7ec}.pdf-shot{display:flex;gap:44px;padding:48px;width:max-content}.pdf-page{width:794px;height:1123px;overflow:hidden;box-sizing:border-box;padding:53px 49px;background:#fff;border-radius:4px;box-shadow:0 18px 50px rgba(27,48,66,.18),0 2px 6px rgba(27,48,66,.08)}</style><div class="pdf-shot">' + page(kids.slice(0, cut)) + page(kids.slice(cut)) + '</div>';
+        await Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
+        return true;
+      })()`);
+      if (ok) {
+        const b = await js('(() => { const r = document.querySelector(".pdf-shot").getBoundingClientRect(); return { w: r.width, h: r.height }; })()');
+        const { result } = await send('Page.captureScreenshot', { format: 'webp', quality: 88, captureBeyondViewport: true, clip: { x: 0, y: 0, width: b.w, height: b.h, scale: 1 } });
+        await writeFile(path.join(OUT, 'ficha-pdf.webp'), Buffer.from(result.data, 'base64'));
+        console.log('  ✓ ficha-pdf');
+      }
+    }
   }
 
   // Composição de capa: navegador + celular lado a lado (tools/showcase.html).

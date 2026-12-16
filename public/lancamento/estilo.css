@@ -150,6 +150,12 @@ section[id], main { scroll-margin-top: 80px; }
 .phone--feature { width: 46%; max-width: 270px; }
 .phone--back { margin-left: -12%; margin-top: 12%; transform: rotate(4deg); z-index: -1; opacity: .96; }
 .split-art .phone:first-child { transform: rotate(-3deg); }
+.split--wide { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: var(--s12); }
+.pdf-art { margin: 0; }
+.pdf-art img { width: 100%; height: auto; display: block; border-radius: var(--r-lg); box-shadow: var(--shadow-lg); }
+.langs { margin-top: var(--s6); display: flex; flex-wrap: wrap; gap: var(--s2); }
+.langs li { padding: 6px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--teal-200); color: var(--teal-700); font-size: .875rem; font-weight: 600; }
+.langs .langs-soon { background: none; border-style: dashed; border-color: var(--line-strong); color: var(--muted); font-weight: 500; }
 
 /* ---------- privacidade ---------- */
 .privacy { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); }

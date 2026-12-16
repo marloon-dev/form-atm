@@ -7,13 +7,14 @@
 ### Avaliação da ATM completa, do consultório ao fichário.
 
 Ficha clínica de ATM e hábitos orais em **7 etapas**, com **mapa da dor anatômico em 2D e 3D**.<br>
-As fichas ficam no **Google Drive da própria profissional** e saem prontas em **A4**. Gratuito e sem servidor.
+As fichas ficam no **Google Drive da própria profissional** e saem prontas em **A4 e PDF**, em **4 idiomas**. Gratuito e sem servidor.
 
 [![Versão](https://img.shields.io/github/v/release/marloon-dev/form-atm?label=vers%C3%A3o&color=187c78&style=flat-square)](https://github.com/marloon-dev/form-atm/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/marloon-dev/form-atm/total?label=downloads&color=0b5552&style=flat-square)](https://github.com/marloon-dev/form-atm/releases)
 [![Site](https://img.shields.io/badge/site-no%20ar-187c78?style=flat-square&logo=googlechrome&logoColor=white)](https://marloon-dev.github.io/form-atm/lancamento/)
 ![Plataformas](https://img.shields.io/badge/Web%20%C2%B7%20Android%20%C2%B7%20Mac%20%C2%B7%20Windows%20%C2%B7%20Linux-1b3042?style=flat-square)
 ![Dados](https://img.shields.io/badge/dados-no%20seu%20Google%20Drive-0b5552?style=flat-square&logo=googledrive&logoColor=white)
+![Idiomas](https://img.shields.io/badge/idiomas-pt--BR%20%C2%B7%20pt--PT%20%C2%B7%20EN%20%C2%B7%20ES-7458a6?style=flat-square)
 
 <br>
 
@@ -36,7 +37,9 @@ As fichas ficam no **Google Drive da própria profissional** e saem prontas em *
 - [Página de lançamento](#página-de-lançamento)
 - [Baixar](#baixar)
 - [Atualizações automáticas](#atualizações-automáticas)
+- [Novidades da 1.0.1](#novidades-da-101)
 - [Funcionalidades](#funcionalidades)
+- [Idiomas](#idiomas)
 - [Tour pelas telas](#tour-pelas-telas)
 - [Privacidade e segurança](#privacidade-e-segurança)
 - [Design do sistema](#design-do-sistema)
@@ -54,9 +57,9 @@ As fichas ficam no **Google Drive da própria profissional** e saem prontas em *
 <td width="33%" valign="top"><h3>☁️ Seus dados, seu Drive</h3>Sem servidor e sem mensalidade: cada ficha é um arquivo na pasta “Form ATM” do seu Google Drive.</td>
 </tr>
 <tr>
-<td valign="top"><h3>🖨️ Pronto para o fichário</h3>Cada ficha sai em A4, com as ilustrações das regiões de dor marcadas.</td>
+<td valign="top"><h3>🖨️ Imprima ou envie em PDF</h3>Cada ficha sai em A4, com as ilustrações das regiões de dor marcadas, no papel ou em PDF.</td>
 <td valign="top"><h3>📶 Funciona sem internet</h3>O rascunho fica no aparelho e sobe para o Drive sozinho quando a conexão volta.</td>
-<td valign="top"><h3>📱 Em qualquer aparelho</h3>Comece no celular e termine no computador: mesmo login, mesmas fichas.</td>
+<td valign="top"><h3>🌍 Qualquer aparelho e idioma</h3>Comece no celular e termine no computador, em português, inglês ou espanhol.</td>
 </tr>
 </table>
 
@@ -73,7 +76,8 @@ As fichas ficam no **Google Drive da própria profissional** e saem prontas em *
 
 - **Reconhece o aparelho** de quem visita e oferece o instalador certo ("Baixar para Mac", "Baixar para Android"…).
 - **Download com um clique**: os botões baixam o arquivo direto, sempre da versão mais recente, com tamanho e data.
-- **Tour de telas** com abas (navegáveis pelo teclado) que trocam a tela do computador e do celular lado a lado.
+- **Tour de telas** com abas (navegáveis pelo teclado) que trocam a tela do computador e do celular lado a lado, incluindo a troca de idioma.
+- **Seção “A ficha em PDF, no seu idioma”** com as duas páginas do PDF e os idiomas disponíveis, e perguntas frequentes sobre as duas funções.
 - **Mesmo design do app**, acessível (foco visível, *pular para o conteúdo*, *reduzir movimento*), sem bibliotecas nem fontes externas, com imagem de prévia para WhatsApp e redes sociais.
 
 <details>
@@ -117,6 +121,17 @@ Quem já usa o app recebe as versões novas sem procurar nada:
 
 As atualizações do computador são **assinadas** com a chave do projeto: o app recusa qualquer pacote que não tenha vindo daqui. As fichas ficam no Google Drive e não são afetadas.
 
+## Novidades da 1.0.1
+
+| | Novidade |
+|---|---|
+| 📄 | **Exportar PDF** no lugar do *Exportar JSON*: a ficha inteira em A4, igual à impressa, para salvar ou compartilhar |
+| 🌍 | **Seletor de idioma** em *Conta → Idioma* e na tela de login: português do Brasil e de Portugal, inglês e espanhol |
+| 🟠 | **Cabeça 3D** marca o músculo no mesmo laranja da ilustração 2D |
+| 📋 | **Questionário OBC** em pt-BR com a redação brasileira (o texto europeu ficou no pt-PT) |
+
+<p align="center"><img src="public/lancamento/img/ficha-pdf.webp" alt="As duas páginas da ficha em PDF: identificação, sintomas, movimentos e palpação na primeira; mapa da dor com ilustrações, hábitos orais e assinaturas na segunda"></p>
+
 ## Funcionalidades
 
 <details open>
@@ -128,7 +143,8 @@ As atualizações do computador são **assinadas** com a chave do projeto: o app
 - **Salvamento automático no Drive**, com indicador: *Salvando…*, *Salvo no Google Drive* ou *Sem conexão — salvo neste dispositivo*.
 - **Funciona sem internet**: o rascunho fica no aparelho e sobe para o Drive quando a conexão volta.
 - **Sair apaga os dados do aparelho**, depois de enviar ao Drive o que estiver pendente. Se algo não chegou ao Drive, o app avisa antes.
-- **Exportar PDF** da ficha pronta em A4, com as ilustrações do mapa da dor: no computador abre o *Salvar como*, no celular abre o *Compartilhar* (Drive, Arquivos, WhatsApp, e-mail).
+- **Exportar PDF** da ficha pronta em A4, com as ilustrações do mapa da dor, assinaturas e número das páginas: no computador abre o *Salvar como*, no celular abre o *Compartilhar* (Drive, Arquivos, WhatsApp, e-mail). O arquivo leva o nome do paciente e a data.
+- **Idioma do app** em *Conta → Idioma*: muda a tela, a impressão e o PDF na hora.
 </details>
 
 <details open>
@@ -151,8 +167,25 @@ As atualizações do computador são **assinadas** com a chave do projeto: o app
 - **Ilustração**: 6 vistas de um modelo anatômico real: frente, direita, esquerda, trás e duas **profundas**, sem a mandíbula, para os pterigoideos e a ATM. Ao tocar no músculo, aparece um alfinete com o nome, e as miniaturas contam as marcações de cada vista.
 - **Cabeça 3D**: gire 360°, aproxime, ligue e desligue ossos e músculos e toque para marcar.
 - **10 estruturas por lado**: masseter, temporal, pterigoideo medial e lateral, ATM, supra-hióideos, ECOM, suboccipitais, trapézio superior e esplênio da cabeça.
-- A **impressão em A4** traz a lista das estruturas com dor e as ilustrações das vistas marcadas.
+- A **impressão e o PDF** trazem a lista das estruturas com dor e as ilustrações das vistas marcadas, no mesmo laranja da tela.
 </details>
+
+## Idiomas
+
+| Idioma | Terminologia clínica | Questionário OBC (DC/TMD) |
+|---|---|---|
+| 🇧🇷 **Português (Brasil)** | Idioma base do app | Redação brasileira |
+| 🇵🇹 **Português (Portugal)** | Grafia europeia: *masséter*, *pterigoideu*, *esternocleidomastoideu*, *bloqueio articular*, *utente* | Versão em português europeu |
+| 🇬🇧 **English** | *TMJ*, *SCM*, *temporalis*, *splenius capitis*, *referred / spreading pain*, *uncorrected deviation* | Texto original do protocolo |
+| 🇪🇸 **Español** | *masetero*, *ECM*, *esplenio de la cabeza*, *chasquido*, *bloqueo articular*, *desviación no corregida* | Versão em espanhol |
+
+- **Escolha automática:** na primeira vez, o app usa o idioma do aparelho e escolhe o mais próximo (Portugal → pt-PT; Brasil, Angola e Moçambique → pt-BR; México → Español). Sem correspondência, fica em pt-BR.
+- **As fichas não mudam:** o Drive guarda códigos, não textos. Uma ficha preenchida em português abre, imprime e vira PDF em inglês sem alteração.
+- **Leve:** só o pt-BR vem junto com o app. Cada idioma tem cerca de 6 KB e só é baixado quando escolhido.
+- **Sem tradução literal:** cada idioma usa os termos dos prontuários e livros-texto locais. A meta é chegar a 30 idiomas, e cada arquivo registra a fonte do OBC e quem fez a revisão clínica.
+
+> [!IMPORTANT]
+> Textos clínicos traduzidos precisam de revisão de um profissional nativo antes do uso com pacientes. O OBC deve ser conferido com as versões validadas publicadas pelo consórcio INfORM (RDC-TMD International).
 
 ## Tour pelas telas
 
@@ -214,7 +247,12 @@ As atualizações do computador são **assinadas** com a chave do projeto: o app
 <td><img src="public/lancamento/img/desktop-10-revisao.webp" alt="Etapa Revisão no computador"></td>
 <td><img src="public/lancamento/img/mobile-10-revisao.webp" alt="Etapa Revisão no celular"></td>
 </tr>
-<tr><td colspan="2"><b>7 · Revisão.</b> Resumo de cada etapa, com status e atalho para editar.</td></tr>
+<tr><td colspan="2"><b>7 · Revisão.</b> Resumo de cada etapa, com status, atalho para editar e os botões Imprimir, Salvar no Drive e Exportar PDF.</td></tr>
+<tr>
+<td><img src="public/lancamento/img/desktop-11-idiomas.webp" alt="Seletor de idioma no computador"></td>
+<td><img src="public/lancamento/img/mobile-11-idiomas.webp" alt="Seletor de idioma no celular"></td>
+</tr>
+<tr><td colspan="2"><b>Idioma.</b> Em <i>Conta → Idioma</i>, cada idioma aparece no próprio nome; a troca é imediata.</td></tr>
 </table>
 </details>
 
@@ -315,6 +353,8 @@ Requisitos: Node 24+, Rust (apps de computador), Android Studio com SDK 37 e JDK
 | `src/app.js` | Telas: login, perfil, pacientes, ficha em 7 etapas |
 | `src/drive.js` | Google Drive como banco: fichas (JSON) e perfil |
 | `src/print.js` | Ficha completa para impressão A4 |
+| `src/pdf.js` | Exportar PDF (jsPDF + html2canvas-pro): mesma ficha A4, entregue pelo *Salvar como* ou *Compartilhar* |
+| `src/i18n/` | Idiomas: `index.js` (`t()`, troca, datas e números), `languages.js` (os 30 previstos) e `locales/<código>.json` |
 | `src/update.js` | Aviso e instalação de novas versões |
 | `src/auth/` | Login Google por plataforma: `web.js`, `native.js` (Android/iOS), `tauri.js` (computador) |
 | `src/anatomy/` | Mapa da dor: modelo 3D, ilustrações 2D e mapas de toque |
@@ -323,7 +363,7 @@ Requisitos: Node 24+, Rust (apps de computador), Android Studio com SDK 37 e JDK
 | `android/`, `ios/` | Projetos nativos do Capacitor |
 | `public/lancamento/` | Página de lançamento (HTML, CSS e JS puros) e todas as capturas de tela |
 | `tools/` | Geradores: modelo 3D, ilustrações, marca e capturas |
-| `scripts/` | Criação das chaves de assinatura (Android e atualizações) |
+| `scripts/` | Chaves de assinatura (Android e atualizações) e o painel de progresso do release |
 </details>
 
 <details>
@@ -357,9 +397,21 @@ Tudo no **mesmo projeto** do Google Cloud, para que uma ficha criada no celular 
    - os instaladores: `.dmg` (Mac universal), `-setup.exe` e `.msi` (Windows), `.AppImage`, `.deb` e `.rpm` (Linux), `.apk` e `.aab` (Android), `.zip` (web);
    - as **cópias de nome fixo** (`Form-ATM-mac.dmg`, `Form-ATM-android.apk`…), usadas pelos downloads diretos;
    - o `latest.json` das atualizações automáticas, o `SHA256SUMS.txt` e o atestado de origem de cada arquivo.
-4. Confira e clique em **Publish release**. Os links de download e os apps instalados passam a apontar para a nova versão.
+   Para acompanhar a compilação com barras de progresso no terminal: `bash scripts/progresso-release.sh`. Ele avisa com um bipe quando termina.
+4. **Só depois que tudo terminar**, confira e clique em **Publish release**, com *Set as the latest release* marcado. Os links de download e os apps instalados passam a apontar para a nova versão.
 
 As chaves de assinatura ficam nos segredos do repositório; as senhas, no app Chaves do macOS. Guarde uma cópia de `~/Projetos/FormATM-chaves` fora do computador: sem ela não dá para atualizar os apps já instalados.
+</details>
+
+<details>
+<summary><b>Adicionar ou revisar um idioma</b></summary>
+
+1. Copie `src/i18n/locales/pt-BR.json` para `src/i18n/locales/<código>.json` (o código precisa estar em `src/i18n/languages.js`).
+2. Traduza os valores, nunca as chaves. Mantenha os marcadores `{nome}`, as tags HTML e as formas de plural (`one`, `other`…).
+3. No OBC, use o texto validado do idioma, se existir, e registre a fonte em `_meta.obcSource`. Após a revisão clínica, preencha `_meta.reviewedBy`.
+4. Rode `npm test`: o teste `tests/i18n.test.mjs` aponta chave faltando, marcador diferente ou lista incompleta.
+
+O idioma aparece no seletor assim que o arquivo existe. Opções salvas na ficha continuam com o valor original (ex.: `Estalido`), e só o texto exibido é traduzido.
 </details>
 
 <details>
@@ -370,7 +422,7 @@ As chaves de assinatura ficam nos segredos do repositório; as senhas, no app Ch
 | `node tools/build-anatomy.mjs <pasta-fbx>` | `src/anatomy/cabeca-pescoco.glb` a partir dos FBX do Z-Anatomy |
 | `node tools/render-2d.mjs` | As 6 vistas em `src/anatomy/2d/` (imagem `.webp` + mapa de toque `-id.png`) |
 | `node tools/brand.mjs` | Símbolo da marca e SVGs em `public/assets/` |
-| `node tools/screenshots.mjs` | Capturas do app, capa e página de lançamento em `public/lancamento/img/` |
+| `node tools/screenshots.mjs` | Capturas do app (incluindo o seletor de idioma), a ficha em PDF, a capa e a página de lançamento em `public/lancamento/img/` |
 | `node tools/screenshots.mjs --site` | Só as capturas da página de lançamento |
 
 Os comandos de ilustração e de capturas precisam do `npm run dev` rodando e do Google Chrome instalado.
