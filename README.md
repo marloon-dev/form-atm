@@ -1,112 +1,190 @@
 <div align="center">
 
-<img src="public/assets/icon.svg" width="96" alt="Ícone do Form ATM: arcadas dentárias com setas de apertamento">
+<a href="https://marloon-dev.github.io/form-atm/lancamento/"><img src="public/assets/icon.svg" width="104" alt="Ícone do Form ATM: arcadas dentárias com setas de apertamento"></a>
 
 # Form ATM
 
-**Ficha de avaliação da ATM e hábitos orais para fisioterapeutas**<br>
-Avaliação clínica em 7 etapas, mapa da dor anatômico em 2D e 3D, fichas salvas no Google Drive da própria profissional e impressão pronta em A4.
+### Avaliação da ATM completa, do consultório ao fichário.
 
-[![Release](https://img.shields.io/github/v/release/marloon-dev/form-atm?label=vers%C3%A3o&color=187c78)](https://github.com/marloon-dev/form-atm/releases/latest)
-[![Site](https://img.shields.io/badge/abrir%20no%20navegador-online-187c78?logo=googlechrome&logoColor=white)](https://marloon-dev.github.io/form-atm/)
-![Plataformas](https://img.shields.io/badge/plataformas-Web%20%C2%B7%20Android%20%C2%B7%20Mac%20%C2%B7%20Windows%20%C2%B7%20Linux-1b3042)
-![Dados](https://img.shields.io/badge/dados-no%20seu%20Google%20Drive-0b5552?logo=googledrive&logoColor=white)
+Ficha clínica de ATM e hábitos orais em **7 etapas**, com **mapa da dor anatômico em 2D e 3D**.<br>
+As fichas ficam no **Google Drive da própria profissional** e saem prontas em **A4**. Gratuito e sem servidor.
 
-**[Conhecer o Form ATM](https://marloon-dev.github.io/form-atm/lancamento/)** · **[Abrir no navegador](https://marloon-dev.github.io/form-atm/)** · **[Baixar instaladores](https://github.com/marloon-dev/form-atm/releases/latest)** · **[Política de privacidade](https://marloon-dev.github.io/form-atm/privacidade.html)**
+[![Versão](https://img.shields.io/github/v/release/marloon-dev/form-atm?label=vers%C3%A3o&color=187c78&style=flat-square)](https://github.com/marloon-dev/form-atm/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/marloon-dev/form-atm/total?label=downloads&color=0b5552&style=flat-square)](https://github.com/marloon-dev/form-atm/releases)
+[![Site](https://img.shields.io/badge/site-no%20ar-187c78?style=flat-square&logo=googlechrome&logoColor=white)](https://marloon-dev.github.io/form-atm/lancamento/)
+![Plataformas](https://img.shields.io/badge/Web%20%C2%B7%20Android%20%C2%B7%20Mac%20%C2%B7%20Windows%20%C2%B7%20Linux-1b3042?style=flat-square)
+![Dados](https://img.shields.io/badge/dados-no%20seu%20Google%20Drive-0b5552?style=flat-square&logo=googledrive&logoColor=white)
 
 <br>
 
-<img src="public/lancamento/img/capa.webp" alt="Form ATM no computador (mapa da dor) e no celular (lista de pacientes)">
+<a href="https://marloon-dev.github.io/form-atm/lancamento/"><img src="https://img.shields.io/badge/Conhecer%20o%20Form%20ATM-187c78?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Conhecer o Form ATM"></a>
+<a href="https://marloon-dev.github.io/form-atm/"><img src="https://img.shields.io/badge/Abrir%20no%20navegador-1b3042?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Abrir no navegador"></a>
+<a href="#baixar"><img src="https://img.shields.io/badge/Baixar%20o%20app-0b5552?style=for-the-badge&logo=github&logoColor=white" alt="Baixar o app"></a>
+
+<br><br>
+
+<a href="https://marloon-dev.github.io/form-atm/lancamento/"><img src="public/lancamento/img/capa.webp" alt="Form ATM no computador (mapa da dor) e no celular (lista de pacientes)"></a>
 
 </div>
 
 ---
 
-## Sumário
+<details>
+<summary><b>📑 Sumário</b></summary>
 
 - [Por que o Form ATM](#por-que-o-form-atm)
-- [Baixar e instalar](#baixar-e-instalar)
+- [Página de lançamento](#página-de-lançamento)
+- [Baixar](#baixar)
+- [Atualizações automáticas](#atualizações-automáticas)
 - [Funcionalidades](#funcionalidades)
 - [Tour pelas telas](#tour-pelas-telas)
-- [Privacidade e dados](#privacidade-e-dados)
+- [Privacidade e segurança](#privacidade-e-segurança)
 - [Design do sistema](#design-do-sistema)
 - [Arquitetura](#arquitetura)
 - [Para desenvolvedores](#para-desenvolvedores)
 - [Créditos](#créditos)
-
----
+</details>
 
 ## Por que o Form ATM
 
-| | |
-|---|---|
-| 🩺 **Feito para o consultório** | A ficha segue a ordem da avaliação clínica: paciente, sintomas, movimento, palpação, mapa da dor, hábitos e revisão. |
-| ☁️ **Sem servidor, sem mensalidade** | O app fala direto com o Google Drive. As fichas são arquivos da profissional, não de uma empresa. |
-| 🔒 **Acesso mínimo** | Usa o escopo `drive.file`: o app só enxerga os arquivos que ele mesmo criou, nunca o resto do Drive. |
-| 🧠 **Anatomia de verdade** | Marque a dor tocando nos músculos, em ilustrações anatômicas ou numa cabeça 3D que gira 360°. |
-| 🖨️ **Pronto para o fichário** | Cada ficha sai em A4, com as ilustrações das regiões marcadas. |
-| 📱 **Em qualquer aparelho** | Navegador, celular, tablet e computador, com o mesmo login e as mesmas fichas. |
+<table>
+<tr>
+<td width="33%" valign="top"><h3>🩺 Feito para o consultório</h3>A ficha segue a ordem da avaliação clínica: paciente, sintomas, movimento, palpação, mapa da dor, hábitos e revisão.</td>
+<td width="33%" valign="top"><h3>🧠 Anatomia de verdade</h3>Marque a dor tocando no músculo, em 6 ilustrações anatômicas ou numa cabeça 3D que gira 360°.</td>
+<td width="33%" valign="top"><h3>☁️ Seus dados, seu Drive</h3>Sem servidor e sem mensalidade: cada ficha é um arquivo na pasta “Form ATM” do seu Google Drive.</td>
+</tr>
+<tr>
+<td valign="top"><h3>🖨️ Pronto para o fichário</h3>Cada ficha sai em A4, com as ilustrações das regiões de dor marcadas.</td>
+<td valign="top"><h3>📶 Funciona sem internet</h3>O rascunho fica no aparelho e sobe para o Drive sozinho quando a conexão volta.</td>
+<td valign="top"><h3>📱 Em qualquer aparelho</h3>Comece no celular e termine no computador: mesmo login, mesmas fichas.</td>
+</tr>
+</table>
 
-## Baixar e instalar
+## Página de lançamento
 
-| Aparelho | Como instalar | Atualizações |
+**[marloon-dev.github.io/form-atm/lancamento](https://marloon-dev.github.io/form-atm/lancamento/)** apresenta o app para quem ainda não o conhece: recursos, um tour interativo pelas telas, privacidade, perguntas frequentes e os downloads.
+
+<table>
+<tr>
+<td width="72%"><a href="https://marloon-dev.github.io/form-atm/lancamento/"><img src="public/lancamento/img/site-desktop.webp" alt="Topo da página de lançamento no computador"></a></td>
+<td><a href="https://marloon-dev.github.io/form-atm/lancamento/"><img src="public/lancamento/img/site-mobile.webp" alt="Topo da página de lançamento no celular"></a></td>
+</tr>
+</table>
+
+- **Reconhece o aparelho** de quem visita e oferece o instalador certo ("Baixar para Mac", "Baixar para Android"…).
+- **Download com um clique**: os botões baixam o arquivo direto, sempre da versão mais recente, com tamanho e data.
+- **Tour de telas** com abas (navegáveis pelo teclado) que trocam a tela do computador e do celular lado a lado.
+- **Mesmo design do app**, acessível (foco visível, *pular para o conteúdo*, *reduzir movimento*), sem bibliotecas nem fontes externas, com imagem de prévia para WhatsApp e redes sociais.
+
+<details>
+<summary><b>Ver a seção de downloads da página</b></summary>
+<br>
+<img src="public/lancamento/img/site-downloads.webp" alt="Seção de downloads da página de lançamento, com o Mac recomendado e o tamanho de cada instalador">
+</details>
+
+## Baixar
+
+<div align="center">
+
+<a href="https://github.com/marloon-dev/form-atm/releases/latest/download/Form-ATM-android.apk"><img src="https://img.shields.io/badge/Android-.apk-187c78?style=for-the-badge&logo=android&logoColor=white" alt="Baixar para Android"></a>
+<a href="https://github.com/marloon-dev/form-atm/releases/latest/download/Form-ATM-mac.dmg"><img src="https://img.shields.io/badge/Mac-.dmg-1b3042?style=for-the-badge&logo=apple&logoColor=white" alt="Baixar para Mac"></a>
+<a href="https://github.com/marloon-dev/form-atm/releases/latest/download/Form-ATM-windows-setup.exe"><img src="https://img.shields.io/badge/Windows-.exe-0b5552?style=for-the-badge&logo=windows&logoColor=white" alt="Baixar para Windows"></a>
+<a href="https://github.com/marloon-dev/form-atm/releases/latest/download/Form-ATM-linux.AppImage"><img src="https://img.shields.io/badge/Linux-.AppImage-30485c?style=for-the-badge&logo=linux&logoColor=white" alt="Baixar para Linux"></a>
+
+</div>
+
+| Aparelho | Download direto | Primeira abertura |
 |---|---|---|
-| 🌐 **Navegador** (qualquer aparelho) | Abra **[marloon-dev.github.io/form-atm](https://marloon-dev.github.io/form-atm/)**. No celular: *Adicionar à tela inicial*. | Automáticas, ao abrir |
-| 🤖 **Android** | Baixe o `.apk` na [página de releases](https://github.com/marloon-dev/form-atm/releases/latest) e permita *instalar apps desconhecidos*. | O app avisa e baixa a versão nova |
-| 🍎 **Mac** (Apple Silicon e Intel) | Baixe o `.dmg`. Na primeira vez: botão direito no app → **Abrir**. | Automáticas, com um clique |
-| 🪟 **Windows** | Baixe o `.msi` ou o `-setup.exe`. Se aparecer o aviso do SmartScreen: **Mais informações → Executar assim mesmo**. | Automáticas, com um clique |
-| 🐧 **Linux** | `.AppImage` (qualquer distribuição) ou `.deb` (Ubuntu/Debian). | Automáticas no `.AppImage` |
-| 📱 **iPhone / iPad** | Pelo Safari: **Compartilhar → Adicionar à Tela de Início**. | Automáticas, ao abrir |
+| 🌐 **Navegador** (qualquer aparelho) | **[Abrir o Form ATM](https://marloon-dev.github.io/form-atm/)** | No celular: *Adicionar à tela inicial* |
+| 🤖 **Android** 8+ | [`Form-ATM-android.apk`](https://github.com/marloon-dev/form-atm/releases/latest/download/Form-ATM-android.apk) | Permita *instalar apps desconhecidos* |
+| 🍎 **Mac** (Apple Silicon e Intel, macOS 12+) | [`Form-ATM-mac.dmg`](https://github.com/marloon-dev/form-atm/releases/latest/download/Form-ATM-mac.dmg) | Botão direito no app → **Abrir** |
+| 🪟 **Windows** 10 e 11 | [`Form-ATM-windows-setup.exe`](https://github.com/marloon-dev/form-atm/releases/latest/download/Form-ATM-windows-setup.exe) · [`.msi`](https://github.com/marloon-dev/form-atm/releases/latest/download/Form-ATM-windows.msi) | SmartScreen: **Mais informações → Executar assim mesmo** |
+| 🐧 **Linux** 64 bits | [`.AppImage`](https://github.com/marloon-dev/form-atm/releases/latest/download/Form-ATM-linux.AppImage) · [`.deb`](https://github.com/marloon-dev/form-atm/releases/latest/download/Form-ATM-linux.deb) · [`.rpm`](https://github.com/marloon-dev/form-atm/releases/latest/download/Form-ATM-linux.rpm) | `.AppImage`: dar permissão de execução |
+| 📱 **iPhone / iPad** | **[Abrir no Safari](https://marloon-dev.github.io/form-atm/)** | **Compartilhar → Adicionar à Tela de Início** |
 
-> Ao publicar uma versão nova, quem já tem o app instalado recebe um aviso **“Nova versão disponível”**. As fichas continuam no Google Drive e nada se perde na atualização.
+> [!NOTE]
+> Os links acima sempre baixam a **versão mais recente**. Todas as versões ficam na [página de releases](https://github.com/marloon-dev/form-atm/releases).
+
+## Atualizações automáticas
+
+Quem já usa o app recebe as versões novas sem procurar nada:
+
+| Onde | Como atualiza |
+|---|---|
+| **Navegador e iPhone** | Sozinho, ao abrir o app |
+| **Mac, Windows e Linux** | Aparece **“Nova versão disponível”**; em *Atualizar agora*, o app baixa, instala e reinicia |
+| **Android** | Aparece o aviso; em *Baixar atualização*, o APK novo instala por cima, mantendo os dados |
+
+As atualizações do computador são **assinadas** com a chave do projeto: o app recusa qualquer pacote que não tenha vindo daqui. As fichas ficam no Google Drive e não são afetadas.
 
 ## Funcionalidades
 
-### Conta e fichas
-- **Login com Google**, a mesma conta em todos os aparelhos.
-- **Nome da profissional** pedido no primeiro acesso e preenchido automaticamente em toda ficha nova; dá para editar em *Conta*.
-- **Lista de pacientes** com busca por nome, data da avaliação e da última alteração, impressão direta e atalho para abrir.
-- **Salvamento automático no Drive**: cada ficha vira um arquivo na pasta **“Form ATM”**. O indicador mostra *Salvando…*, *Salvo no Google Drive* ou *Sem conexão — salvo neste dispositivo*.
-- **Funciona sem internet**: o rascunho fica no aparelho e sobe para o Drive quando a conexão volta.
-- **Exportar JSON** da ficha para backup ou para levar a outro sistema.
+<details open>
+<summary><b>Conta e fichas</b></summary>
 
-### A ficha em 7 etapas
+- **Login com Google**, a mesma conta em todos os aparelhos. Não há cadastro nem senha nova.
+- **Nome da profissional** pedido no primeiro acesso e preenchido sozinho em toda ficha nova; dá para editar em *Conta*.
+- **Lista de pacientes** com busca por nome, data da avaliação e da última alteração, impressão direta e atalho para abrir.
+- **Salvamento automático no Drive**, com indicador: *Salvando…*, *Salvo no Google Drive* ou *Sem conexão — salvo neste dispositivo*.
+- **Funciona sem internet**: o rascunho fica no aparelho e sobe para o Drive quando a conexão volta.
+- **Sair apaga os dados do aparelho**, depois de enviar ao Drive o que estiver pendente. Se algo não chegou ao Drive, o app avisa antes.
+- **Exportar JSON** da ficha para backup ou para levar a outro sistema.
+</details>
+
+<details open>
+<summary><b>A ficha em 7 etapas</b></summary>
+
 | Etapa | O que registra |
 |---|---|
-| **1. Paciente** | Nome, idade, data da avaliação, profissional responsável e observações. |
-| **2. Sintomas** | Cefaleia por lado (temporal, masseter, ATM, outro), padrão de abertura (reto, desvio corrigido ou não corrigido), ruídos articulares (estalido e crepitação na abertura e na lateralidade) e travamento. |
-| **3. Movimento** | Abertura sem dor e máxima, lateralidades e protrusão em milímetros, com a dor relatada em cada movimento e lado. |
-| **4. Palpação** | Masseter, pterigoideos, 4 pontos da ATM e musculatura acessória (supra-hióideos, ECOM, suboccipitais, trapézio): dor, dor referida e espalhamento por lado, com o atalho *“marcar o resto como Não”*. |
-| **5. Mapa da dor** | Marcação anatômica em **ilustrações** (6 vistas) ou **cabeça 3D**. Veja abaixo. |
-| **6. Hábitos orais** | Checklist de comportamentos orais (OBC): 2 itens do sono e 19 da vigília, cada um na sua escala de frequência. |
-| **7. Revisão** | Resumo de tudo, com o status de cada etapa e atalhos para corrigir o que falta. |
+| **1. Paciente** | Nome, idade, data da avaliação, profissional responsável e observações |
+| **2. Sintomas** | Cefaleia por lado, padrão de abertura, ruídos articulares (estalido e crepitação) e travamento |
+| **3. Movimento** | Abertura sem dor e máxima, lateralidades e protrusão em mm, com a dor relatada em cada movimento |
+| **4. Palpação** | Masseter, pterigoideos, 4 pontos da ATM e acessórios: dor, dor referida e espalhamento por lado |
+| **5. Mapa da dor** | Marcação anatômica em **ilustrações** (6 vistas) ou **cabeça 3D** |
+| **6. Hábitos orais** | Checklist de comportamentos orais (OBC): 2 itens do sono e 19 da vigília |
+| **7. Revisão** | Resumo de tudo, com o status de cada etapa e atalhos para o que falta |
+</details>
 
-Um **indicador de preenchimento** mostra o progresso da ficha; no celular, as etapas ficam numa barra compacta que abre a lista completa.
+<details open>
+<summary><b>Mapa da dor anatômico</b></summary>
 
-### Mapa da dor anatômico
-- **Ilustração**: seis vistas renderizadas de um modelo anatômico real (frente, direita, esquerda, trás e duas vistas **profundas** sem a mandíbula, para os pterigoideos e a ATM). Toque no músculo para marcar; um alfinete com o nome aparece sobre ele e as miniaturas mostram quantas marcações cada vista tem.
+- **Ilustração**: 6 vistas de um modelo anatômico real: frente, direita, esquerda, trás e duas **profundas**, sem a mandíbula, para os pterigoideos e a ATM. Ao tocar no músculo, aparece um alfinete com o nome, e as miniaturas contam as marcações de cada vista.
 - **Cabeça 3D**: gire 360°, aproxime, ligue e desligue ossos e músculos e toque para marcar.
 - **10 estruturas por lado**: masseter, temporal, pterigoideo medial e lateral, ATM, supra-hióideos, ECOM, suboccipitais, trapézio superior e esplênio da cabeça.
-- As duas formas gravam no mesmo lugar, então dá para alternar sem perder nada.
-
-### Impressão em A4
-- Ficha completa em A4, pronta para o fichário físico, com a lista de estruturas com dor e as **ilustrações das vistas marcadas**. As vistas profundas entram sozinhas quando há pterigoideo marcado.
-- Funciona no navegador, no celular e no computador.
+- A **impressão em A4** traz a lista das estruturas com dor e as ilustrações das vistas marcadas.
+</details>
 
 ## Tour pelas telas
 
 <table>
 <tr><th width="68%">Computador</th><th>Celular</th></tr>
 <tr>
-<td><img src="public/lancamento/img/desktop-01-login.webp" alt="Tela de login no computador"></td>
-<td><img src="public/lancamento/img/mobile-01-login.webp" alt="Tela de login no celular"></td>
-</tr>
-<tr><td colspan="2"><b>Entrar com Google.</b> Um botão, sem cadastro. As fichas ficam no Drive da própria conta.</td></tr>
-<tr>
 <td><img src="public/lancamento/img/desktop-02-pacientes.webp" alt="Lista de pacientes no computador"></td>
 <td><img src="public/lancamento/img/mobile-02-pacientes.webp" alt="Lista de pacientes no celular"></td>
 </tr>
 <tr><td colspan="2"><b>Pacientes.</b> Busca por nome, impressão direta e acesso rápido a cada ficha.</td></tr>
+<tr>
+<td><img src="public/lancamento/img/desktop-07-mapa-ilustracao.webp" alt="Mapa da dor em ilustração no computador"></td>
+<td><img src="public/lancamento/img/mobile-07-mapa-ilustracao.webp" alt="Mapa da dor em ilustração no celular"></td>
+</tr>
+<tr><td colspan="2"><b>5 · Mapa da dor (ilustração).</b> Toque no músculo para marcar. As miniaturas trocam a vista e contam as marcações.</td></tr>
+<tr>
+<td><img src="public/lancamento/img/desktop-08-mapa-3d.webp" alt="Mapa da dor em 3D no computador"></td>
+<td><img src="public/lancamento/img/mobile-08-mapa-3d.webp" alt="Mapa da dor em 3D no celular"></td>
+</tr>
+<tr><td colspan="2"><b>5 · Mapa da dor (3D).</b> Cabeça que gira 360°, com camadas de ossos e músculos.</td></tr>
+</table>
+
+<details>
+<summary><b>Ver todas as etapas</b> (login, paciente, sintomas, movimento, palpação, hábitos e revisão)</summary>
+<br>
+<table>
+<tr><th width="68%">Computador</th><th>Celular</th></tr>
+<tr>
+<td><img src="public/lancamento/img/desktop-01-login.webp" alt="Tela de login no computador"></td>
+<td><img src="public/lancamento/img/mobile-01-login.webp" alt="Tela de login no celular"></td>
+</tr>
+<tr><td colspan="2"><b>Entrar com Google.</b> Um botão, sem cadastro.</td></tr>
 <tr>
 <td><img src="public/lancamento/img/desktop-03-paciente.webp" alt="Etapa Paciente no computador"></td>
 <td><img src="public/lancamento/img/mobile-03-paciente.webp" alt="Etapa Paciente no celular"></td>
@@ -126,17 +204,7 @@ Um **indicador de preenchimento** mostra o progresso da ficha; no celular, as et
 <td><img src="public/lancamento/img/desktop-06-palpacao.webp" alt="Etapa Palpação no computador"></td>
 <td><img src="public/lancamento/img/mobile-06-palpacao.webp" alt="Etapa Palpação no celular"></td>
 </tr>
-<tr><td colspan="2"><b>4 · Palpação.</b> Sim/Não por estrutura e lado, com o atalho para marcar o restante como Não.</td></tr>
-<tr>
-<td><img src="public/lancamento/img/desktop-07-mapa-ilustracao.webp" alt="Mapa da dor em ilustração no computador"></td>
-<td><img src="public/lancamento/img/mobile-07-mapa-ilustracao.webp" alt="Mapa da dor em ilustração no celular"></td>
-</tr>
-<tr><td colspan="2"><b>5 · Mapa da dor (ilustração).</b> Toque no músculo para marcar. As miniaturas trocam a vista e contam as marcações.</td></tr>
-<tr>
-<td><img src="public/lancamento/img/desktop-08-mapa-3d.webp" alt="Mapa da dor em 3D no computador"></td>
-<td><img src="public/lancamento/img/mobile-08-mapa-3d.webp" alt="Mapa da dor em 3D no celular"></td>
-</tr>
-<tr><td colspan="2"><b>5 · Mapa da dor (3D).</b> Cabeça que gira 360°, com camadas de ossos e músculos.</td></tr>
+<tr><td colspan="2"><b>4 · Palpação.</b> Sim/Não por estrutura e lado, com atalho para marcar o restante como Não.</td></tr>
 <tr>
 <td><img src="public/lancamento/img/desktop-09-habitos.webp" alt="Etapa Hábitos orais no computador"></td>
 <td><img src="public/lancamento/img/mobile-09-habitos.webp" alt="Etapa Hábitos orais no celular"></td>
@@ -148,63 +216,83 @@ Um **indicador de preenchimento** mostra o progresso da ficha; no celular, as et
 </tr>
 <tr><td colspan="2"><b>7 · Revisão.</b> Resumo de cada etapa, com status e atalho para editar.</td></tr>
 </table>
+</details>
 
-<sub>Capturas do app em modo demonstração, com pacientes fictícios.</sub>
+<sub>Capturas reais do app em modo demonstração, com pacientes fictícios.</sub>
 
-## Privacidade e dados
+## Privacidade e segurança
 
-- **Sem servidor próprio**: não existe banco de dados do Form ATM. Cada ficha é um arquivo JSON no Google Drive da profissional, na pasta **“Form ATM”**.
-- **Escopo mínimo** `drive.file`: o app só acessa o que ele próprio criou. Documentos, fotos e outros arquivos do Drive ficam fora do alcance.
-- **LGPD**: ficha de saúde é dado sensível. A profissional é a controladora dos dados dos pacientes dela, e o app não coleta nem transmite nada para terceiros. Detalhes na [política de privacidade](https://marloon-dev.github.io/form-atm/privacidade.html).
-- **Login no computador**: o token de acesso fica no cofre de senhas do sistema (Keychain no Mac, Gerenciador de Credenciais no Windows, Secret Service no Linux).
-- **Para revogar o acesso**: [myaccount.google.com/permissions](https://myaccount.google.com/permissions). As fichas continuam no Drive.
+### Os dados dos pacientes
+- **Sem servidor próprio**: não existe banco de dados do Form ATM. Cada ficha é um arquivo no Google Drive da profissional.
+- **Acesso mínimo** (`drive.file`): o app só enxerga os arquivos que ele mesmo criou, nunca o resto do Drive.
+- **Nada fica para trás**: ao sair da conta, a ficha em edição e os dados da conta são apagados do aparelho. No Android, os dados do app ficam fora do backup na nuvem e da transferência entre aparelhos.
+- **Login protegido**: no navegador, o token fica só em memória. No computador, fica no cofre de senhas do sistema (Keychain, Gerenciador de Credenciais ou Secret Service), e o login usa PKCE.
+- **LGPD**: a profissional é a controladora dos dados dos pacientes dela. Veja a [política de privacidade](https://marloon-dev.github.io/form-atm/privacidade.html). Para revogar o acesso: [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
+
+### O software
+- **Política de segurança de conteúdo (CSP)** no site e no app de computador: só carrega código do próprio app e do login do Google.
+- **Instaladores verificáveis**: todo release traz o `SHA256SUMS.txt` e um **atestado de origem do GitHub**, que prova que o arquivo foi compilado por esta automação a partir deste código.
+- **Automação blindada**: as ações do GitHub Actions ficam fixadas numa versão exata, e só as aprovadas podem rodar. Detecção de segredos, bloqueio de envio com segredo e alertas do Dependabot estão ligados.
+- **Dependências auditadas**: `npm audit` roda em todo release, e as dependências em Rust passam pelo `cargo audit`.
+
+<details>
+<summary><b>Como conferir se um arquivo baixado é original</b></summary>
+
+```bash
+# 1. Soma SHA-256 (compare com o SHA256SUMS.txt do release)
+shasum -a 256 Form-ATM-mac.dmg                 # Mac / Linux
+certutil -hashfile Form-ATM-windows-setup.exe SHA256   # Windows
+
+# 2. Atestado de origem do GitHub (precisa do GitHub CLI)
+gh attestation verify Form-ATM-mac.dmg --repo marloon-dev/form-atm
+```
+</details>
 
 ## Design do sistema
 
-O visual foi pensado para o uso clínico: leitura rápida, toque confortável e nada que distraia da avaliação.
+O visual foi pensado para o uso clínico: leitura rápida, toque confortável e nada que distraia da avaliação. O app e a página de lançamento usam os mesmos tokens.
 
-**Paleta**
+| | Cor | Hex | Uso |
+|---|---|---|---|
+| ![](https://img.shields.io/badge/-%20%20%20%20%20-187c78?style=flat-square) | Teal | `#187C78` | Marca, ações principais, progresso |
+| ![](https://img.shields.io/badge/-%20%20%20%20%20-1b3042?style=flat-square) | Navy | `#1B3042` | Barra lateral, títulos, fundo das vistas anatômicas |
+| ![](https://img.shields.io/badge/-%20%20%20%20%20-7458a6?style=flat-square) | Violeta | `#7458A6` | Lado **esquerdo**, sempre a mesma cor em toda a ficha |
+| ![](https://img.shields.io/badge/-%20%20%20%20%20-d67862?style=flat-square) | Coral | `#D67862` | Estruturas marcadas com dor |
+| ![](https://img.shields.io/badge/-%20%20%20%20%20-f3f6f8?style=flat-square) | Névoa | `#F3F6F8` | Fundo da aplicação |
 
-| Cor | Hex | Uso |
-|---|---|---|
-| ![](https://img.shields.io/badge/-%20%20%20%20%20-187c78) Teal | `#187C78` | Marca, ações principais, progresso |
-| ![](https://img.shields.io/badge/-%20%20%20%20%20-1b3042) Navy | `#1B3042` | Barra lateral, títulos, fundo das vistas anatômicas |
-| ![](https://img.shields.io/badge/-%20%20%20%20%20-7458a6) Violeta | `#7458A6` | Lado **esquerdo** (sempre a mesma cor, em toda a ficha) |
-| ![](https://img.shields.io/badge/-%20%20%20%20%20-d67862) Coral | `#D67862` | Estruturas marcadas com dor |
-| ![](https://img.shields.io/badge/-%20%20%20%20%20-f3f6f8) Névoa | `#F3F6F8` | Fundo da aplicação |
-
-**Princípios**
-- **Mobile-first e responsivo**: o mesmo código vira barra lateral no computador e barra de abas inferior no celular (quebra em 900 px). Área de toque de 40 px, que sobe para 44 px em telas de toque.
-- **Fluxo guiado**: uma etapa por vez, com progresso visível, botões *Anterior/Continuar* fixos e revisão final com o que falta.
-- **Direito e esquerdo sempre consistentes**: cartões pareados com cor e rótulo fixos por lado.
-- **Tokens de design**: espaçamento em escala de 4 px (`--s1` a `--s10`), raios de 8 a 20 px, cores e tipografia em variáveis CSS em `src/styles.css`.
-- **Acessibilidade**: link *Pular para o conteúdo*, foco visível em todos os controles, avisos em `aria-live`, grupos de rádio rotulados, navegação por teclado no 3D e respeito ao *reduzir movimento* do sistema.
+- **Mobile-first**: barra lateral no computador, barra de abas inferior no celular (quebra em 900 px). Toque de 40 px, que sobe para 44 px em telas de toque.
+- **Fluxo guiado**: uma etapa por vez, com progresso visível, *Anterior/Continuar* fixos e revisão final do que falta.
+- **Consistência de lado**: direito e esquerdo em cartões pareados, com cor e rótulo fixos.
+- **Tokens**: espaçamento em escala de 4 px, raios de 8 a 28 px, cores e tipografia em variáveis CSS.
+- **Acessibilidade**: *pular para o conteúdo*, foco visível, `aria-live`, abas e rádios rotulados, teclado no 3D e no tour, e respeito ao *reduzir movimento*.
 - **Estado sempre visível**: o indicador de sincronização diz se a ficha está salva, salvando ou sem conexão.
-- **Marca própria**: arcadas dentárias com setas de apertamento, desenho original redesenhado em vetor nas cores do sistema (`tools/brand.mjs`).
 
 ## Arquitetura
 
 ```mermaid
 flowchart LR
   subgraph App["Form ATM: um só código web (Vite + JS)"]
-    UI["Telas e ficha<br>src/app.js"] --> Core["Modelo da ficha<br>src/core.js"]
-    UI --> Anat["Mapa da dor<br>ilustrações e three.js"]
-    UI --> Print["Impressão A4<br>src/print.js"]
-    UI --> Drive["Drive como banco<br>src/drive.js"]
+    UI["Telas e ficha"] --> Core["Modelo da ficha"]
+    UI --> Anat["Mapa da dor<br>ilustrações + three.js"]
+    UI --> Print["Impressão A4"]
+    UI --> Drive["Drive como banco"]
   end
-  Drive <-->|"API REST v3<br>escopo drive.file"| GD[("Google Drive<br>da profissional")]
-  App --> PWA["Navegador / PWA<br>GitHub Pages"]
-  App --> Cap["Android e iOS<br>Capacitor"]
-  App --> Tauri["Mac, Windows e Linux<br>Tauri (Rust)"]
+  Drive <-->|"API REST v3 · drive.file"| GD[("Google Drive<br>da profissional")]
+  App --> PWA["Navegador / PWA"]
+  App --> Cap["Android<br>Capacitor"]
+  App --> Tauri["Mac · Windows · Linux<br>Tauri (Rust)"]
+  Site["Página de lançamento"] -.->|"downloads diretos"| Rel[("Releases<br>do GitHub")]
+  Tauri -.->|"atualização assinada"| Rel
+  Cap -.->|"aviso de versão"| Rel
 ```
 
 | Camada | Tecnologia |
 |---|---|
 | Interface | JavaScript puro + Vite, CSS com tokens, PWA com cache offline (Workbox) |
-| 3D e ilustrações | three.js, modelo Z-Anatomy otimizado (glTF + meshopt, ~0,7 MB) |
-| Login | Google Identity Services (web), Capacitor Social Login (Android/iOS), OAuth com PKCE em Rust (computador) |
-| Apps | Capacitor 9 (Android/iOS) e Tauri 2 (Mac, Windows, Linux) com atualização automática assinada |
-| Publicação | GitHub Pages (site) e GitHub Actions (instaladores de todas as plataformas a cada tag) |
+| 3D e ilustrações | three.js e modelo Z-Anatomy otimizado (glTF + meshopt, ~0,7 MB) |
+| Login | Google Identity Services (web), Capacitor Social Login (Android), OAuth com PKCE em Rust (computador) |
+| Apps | Capacitor 9 (Android) e Tauri 2 (Mac, Windows, Linux) com atualização automática assinada |
+| Publicação | GitHub Pages (app e página de lançamento) e GitHub Actions (instaladores, somas e atestados a cada tag) |
 
 ## Para desenvolvedores
 
@@ -213,27 +301,29 @@ flowchart LR
 
 ```bash
 npm install
-npm run dev          # http://localhost:5747
-                     # http://localhost:5747/?demo  → testa sem Google (login e Drive simulados)
+npm run dev          # app:       http://localhost:5747
+                     # demo:      http://localhost:5747/?demo      (login e Drive simulados)
+                     # lançamento: http://localhost:5747/lancamento/index.html
 npm test
 ```
 
-Requisitos: Node 24+, Rust (apps de computador), Android Studio com SDK 37 e JDK 21 (Android), Xcode (iOS).
+Requisitos: Node 24+, Rust (apps de computador), Android Studio com SDK 37 e JDK 21 (Android).
 
 | Caminho | O que é |
 |---|---|
 | `src/core.js` | Modelo da ficha, escalas, progresso |
 | `src/app.js` | Telas: login, perfil, pacientes, ficha em 7 etapas |
-| `src/drive.js` | Google Drive como banco: listar, salvar, abrir, excluir fichas (JSON) e perfil |
+| `src/drive.js` | Google Drive como banco: fichas (JSON) e perfil |
 | `src/print.js` | Ficha completa para impressão A4 |
 | `src/update.js` | Aviso e instalação de novas versões |
 | `src/auth/` | Login Google por plataforma: `web.js`, `native.js` (Android/iOS), `tauri.js` (computador) |
 | `src/anatomy/` | Mapa da dor: modelo 3D, ilustrações 2D e mapas de toque |
 | `src/demo.js` | Modo demonstração, só em desenvolvimento (`?demo`) |
-| `src-tauri/` | App de computador (Rust): login OAuth com PKCE, token no cofre do sistema, impressão, atualização |
+| `src-tauri/` | App de computador (Rust): login OAuth com PKCE, cofre de senhas, impressão, atualização |
 | `android/`, `ios/` | Projetos nativos do Capacitor |
-| `tools/` | Geradores: modelo 3D, ilustrações, ícones e capturas do README |
-| `public/lancamento/` | Página de lançamento (HTML/CSS/JS puros, sem dependências) e as capturas de tela |
+| `public/lancamento/` | Página de lançamento (HTML, CSS e JS puros) e todas as capturas de tela |
+| `tools/` | Geradores: modelo 3D, ilustrações, marca e capturas |
+| `scripts/` | Criação das chaves de assinatura (Android e atualizações) |
 </details>
 
 <details>
@@ -242,7 +332,7 @@ Requisitos: Node 24+, Rust (apps de computador), Android Studio com SDK 37 e JDK
 Tudo no **mesmo projeto** do Google Cloud, para que uma ficha criada no celular apareça no computador e no navegador.
 
 1. Ative a **Google Drive API**.
-2. Em **Google Auth Platform**: público **Externo**, publicado **Em produção**, escopos `openid`, `email`, `profile` e `.../auth/drive.file`, com os links da página inicial e da política de privacidade.
+2. Em **Google Auth Platform**: público **Externo**, publicado **Em produção**, escopos `openid`, `email`, `profile` e `.../auth/drive.file`. Página inicial: `https://marloon-dev.github.io/form-atm/lancamento/`, mais a política de privacidade.
 3. Crie um cliente OAuth para cada plataforma:
 
    | Tipo | Configuração | Onde vai |
@@ -252,7 +342,7 @@ Tudo no **mesmo projeto** do Google Cloud, para que uma ficha criada no celular 
    | Android | Pacote `app.formatm` + SHA-1 da chave de assinatura | Não vai no app |
    | iOS | Bundle ID `app.formatm` | `VITE_GOOGLE_IOS_CLIENT_ID` |
 
-4. `cp .env.example .env`, preencha e rode `npm run configure` (esquema de URL do login no iOS).
+4. `cp .env.example .env` e preencha.
 </details>
 
 <details>
@@ -261,24 +351,27 @@ Tudo no **mesmo projeto** do Google Cloud, para que uma ficha criada no celular 
 1. Mude a versão em **um lugar só**, o `package.json`. Android e computador leem dali.
 2. Faça o commit e crie a tag:
    ```bash
-   git tag v1.0.1 && git push origin v1.0.1
+   git tag -a v1.0.1 -m "Form ATM 1.0.1" && git push origin v1.0.1
    ```
-3. O GitHub Actions (`.github/workflows/release.yml`) compila tudo e cria um **release em rascunho** com:
-   `.dmg` (Mac universal) · `.msi` e `-setup.exe` (Windows) · `.AppImage` e `.deb` (Linux) · `.apk` e `.aab` (Android) · `.zip` (web) · `latest.json` (atualizações).
-4. Confira os arquivos e clique em **Publish release**. A partir daí, os apps instalados recebem o aviso de nova versão.
+3. O GitHub Actions (`.github/workflows/release.yml`) audita as dependências, compila tudo e cria um **release em rascunho** com:
+   - os instaladores: `.dmg` (Mac universal), `-setup.exe` e `.msi` (Windows), `.AppImage`, `.deb` e `.rpm` (Linux), `.apk` e `.aab` (Android), `.zip` (web);
+   - as **cópias de nome fixo** (`Form-ATM-mac.dmg`, `Form-ATM-android.apk`…), usadas pelos downloads diretos;
+   - o `latest.json` das atualizações automáticas, o `SHA256SUMS.txt` e o atestado de origem de cada arquivo.
+4. Confira e clique em **Publish release**. Os links de download e os apps instalados passam a apontar para a nova versão.
 
-As chaves de assinatura (Android e atualizações do computador) ficam nos segredos do repositório. Para criá-las do zero, use `scripts/android-keystore.sh` e `scripts/updater-key.sh`; guarde a cópia de `~/Projetos/FormATM-chaves` em lugar seguro, porque sem ela não dá para atualizar os apps já instalados.
+As chaves de assinatura ficam nos segredos do repositório; as senhas, no app Chaves do macOS. Guarde uma cópia de `~/Projetos/FormATM-chaves` fora do computador: sem ela não dá para atualizar os apps já instalados.
 </details>
 
 <details>
-<summary><b>Regenerar modelo 3D, ilustrações, ícones e capturas</b></summary>
+<summary><b>Regenerar modelo 3D, ilustrações, marca e capturas</b></summary>
 
 | Comando | Gera |
 |---|---|
 | `node tools/build-anatomy.mjs <pasta-fbx>` | `src/anatomy/cabeca-pescoco.glb` a partir dos FBX do Z-Anatomy |
 | `node tools/render-2d.mjs` | As 6 vistas em `src/anatomy/2d/` (imagem `.webp` + mapa de toque `-id.png`) |
-| `node tools/brand.mjs` | Símbolo da marca (`src/ui/brand-glyph.js`) e SVGs em `public/assets/` |
-| `node tools/screenshots.mjs` | As capturas e a capa deste README em `public/lancamento/img/` |
+| `node tools/brand.mjs` | Símbolo da marca e SVGs em `public/assets/` |
+| `node tools/screenshots.mjs` | Capturas do app, capa e página de lançamento em `public/lancamento/img/` |
+| `node tools/screenshots.mjs --site` | Só as capturas da página de lançamento |
 
 Os comandos de ilustração e de capturas precisam do `npm run dev` rodando e do Google Chrome instalado.
 </details>
@@ -289,4 +382,9 @@ Os comandos de ilustração e de capturas precisam do `npm run dev` rodando e do
 - **Checklist de comportamentos orais** (OBC): instrumento do protocolo DC/TMD.
 - **Ícone e marca**: desenho original do autor, vetorizado nas cores do sistema.
 
-<div align="center"><sub>Feito por <a href="https://github.com/marloon-dev">Marlon Nunes Vieira</a> para fisioterapeutas que cuidam da ATM.</sub></div>
+<div align="center">
+<br>
+<a href="https://marloon-dev.github.io/form-atm/lancamento/"><img src="public/assets/icon.svg" width="48" alt="Form ATM"></a>
+<br>
+<sub>Feito por <a href="https://github.com/marloon-dev">Marlon Nunes Vieira</a> para fisioterapeutas que cuidam da ATM.</sub>
+</div>
