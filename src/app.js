@@ -14,7 +14,7 @@ import { STRUCTURES_3D, structureLabel, anatomyCredit } from './anatomy/structur
 import { VIEWS_2D } from './anatomy/views.js';
 import { imageUrl as atlasImageUrl } from './anatomy/flat.js';
 import { placeLabels, nearestPoint } from './anatomy/labels.js';
-import { DIAL_CODES, DEFAULT_DIAL_COUNTRY, flagOf, dialCountries, phoneText } from './dial-codes.js';
+import { DIAL_CODES, PHONE_EXAMPLES, DEFAULT_DIAL_COUNTRY, flagOf, dialCountries, phoneText } from './dial-codes.js';
 
 const app = document.querySelector('#app');
 let view = 'boot'; // boot | login | list | form
@@ -195,7 +195,7 @@ function phoneField() {
     <div class="phone">
       <label class="phone-cc"><span class="phone-flag" aria-hidden="true">${flagOf(country)}</span><span class="phone-dial" aria-hidden="true">+${DIAL_CODES[country]}</span><svg class="phone-caret" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
         <select class="phone-select" data-model="identity.contactCountry" aria-label="${safe(t('patient.dialCode'))}">${options}</select></label>
-      <input class="input phone-input" id="f-identity-contact" data-model="identity.contact" type="tel" inputmode="tel" autocomplete="off" value="${safe(state.identity.contact || '')}">
+      <input class="input phone-input" id="f-identity-contact" data-model="identity.contact" type="tel" inputmode="tel" autocomplete="off" placeholder="${safe(PHONE_EXAMPLES[country] || '')}" value="${safe(state.identity.contact || '')}">
     </div></div>`;
 }
 function stageSymptoms() {

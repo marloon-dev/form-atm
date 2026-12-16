@@ -110,3 +110,9 @@ test('contact keeps the country dial code, Portugal by default', async () => {
   assert.equal(phoneText('BR', ''), '');
   assert.equal(phoneText('PT', '+44 20 7946 0000'), '+44 20 7946 0000');
 });
+
+test('contact field shows an example number for the chosen country', async () => {
+  const { DIAL_CODES, PHONE_EXAMPLES } = await import('../src/dial-codes.js');
+  assert.equal(PHONE_EXAMPLES.PT, '912 345 678');
+  for (const code of Object.keys(DIAL_CODES)) assert.ok(PHONE_EXAMPLES[code], `sem exemplo: ${code}`);
+});
