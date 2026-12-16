@@ -26,7 +26,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "category": "MedicalApplication",
+    "category": "Medical",
     "shortDescription": "Ficha de avaliação da ATM",
     "icon": [
       "icons/32x32.png",
